@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sunrise, Sun, CloudSun, Moon, Star, Users, PlayCircle, Megaphone, Calendar } from "lucide-react";
+import { Users, PlayCircle, Megaphone, Calendar } from "lucide-react";
 import heroImg from "@/assets/mosque-hero.jpg";
 import lanternImg from "@/assets/announcement-lantern.jpg";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { PrayerTimesCard } from "@/components/site/PrayerTimesCard";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -13,14 +14,6 @@ export const Route = createFileRoute("/")({
     ],
   }),
 });
-
-const prayers = [
-  { name: "Fajr", time: "05:30 AM", iqamah: "05:45 AM", icon: Sunrise },
-  { name: "Dhuhr", time: "01:15 PM", iqamah: "01:30 PM", icon: Sun },
-  { name: "Asr", time: "04:30 PM", iqamah: "04:45 PM", icon: CloudSun },
-  { name: "Maghrib", time: "07:00 PM", iqamah: "07:05 PM", icon: Moon },
-  { name: "Isha", time: "08:15 PM", iqamah: "08:30 PM", icon: Star },
-];
 
 function Index() {
   return (
