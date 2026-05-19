@@ -134,6 +134,7 @@ export function usePrayerTimes() {
           time: t[n],
           display: to12h(t[n]),
           date: parseTimeToDate(t[n], now),
+          iqamah: to12h(addMinutes(t[n], IQAMAH_OFFSETS[n])),
         }));
         const { active, next } = computeActive(prayers, now);
 
