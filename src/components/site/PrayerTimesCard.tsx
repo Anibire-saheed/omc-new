@@ -52,19 +52,17 @@ export function PrayerTimesCard() {
                 <div
                   key={p.name}
                   className={cn(
-                    "rounded-xl border p-4 transition-all duration-300",
+                    "rounded-xl border-2 bg-background p-4 transition-all duration-300",
                     active
-                      ? "border-primary bg-primary text-primary-foreground shadow-lg scale-[1.02]"
-                      : "border-transparent bg-background",
+                      ? "border-primary shadow-md"
+                      : "border-transparent",
                   )}
                   aria-current={active ? "true" : undefined}
                 >
-                  <Icon className={cn("mb-2 h-5 w-5", active ? "text-primary-foreground" : "text-primary")} />
-                  <div className="font-semibold">{p.name}</div>
-                  <div className="text-lg font-bold">{p.display}</div>
-                  <div className={cn("text-xs", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                    {active ? "Current prayer" : "Upcoming"}
-                  </div>
+                  <Icon className="mb-2 h-5 w-5 text-primary" />
+                  <div className="font-semibold text-foreground">{p.name}</div>
+                  <div className="text-lg font-bold text-foreground">{p.display}</div>
+                  <div className="text-xs text-muted-foreground">Iqamah: {p.iqamah}</div>
                 </div>
               );
             })}
