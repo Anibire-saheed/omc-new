@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sunrise, Sun, CloudSun, Moon, Star, Users, PlayCircle, Megaphone, Calendar } from "lucide-react";
+import { Users, PlayCircle, Megaphone, Calendar } from "lucide-react";
 import heroImg from "@/assets/mosque-hero.jpg";
 import lanternImg from "@/assets/announcement-lantern.jpg";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { PrayerTimesCard } from "@/components/site/PrayerTimesCard";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -13,14 +14,6 @@ export const Route = createFileRoute("/")({
     ],
   }),
 });
-
-const prayers = [
-  { name: "Fajr", time: "05:30 AM", iqamah: "05:45 AM", icon: Sunrise },
-  { name: "Dhuhr", time: "01:15 PM", iqamah: "01:30 PM", icon: Sun },
-  { name: "Asr", time: "04:30 PM", iqamah: "04:45 PM", icon: CloudSun },
-  { name: "Maghrib", time: "07:00 PM", iqamah: "07:05 PM", icon: Moon },
-  { name: "Isha", time: "08:15 PM", iqamah: "08:30 PM", icon: Star },
-];
 
 function Index() {
   return (
@@ -36,34 +29,7 @@ function Index() {
           </p>
         </div>
         <div className="mx-auto max-w-6xl px-6 pb-12">
-          <div className="rounded-2xl bg-brand-cream p-6 shadow-xl">
-            <div className="mb-4 flex items-start justify-between">
-              <div>
-                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-md bg-background text-primary">
-                  <Star className="h-4 w-4" />
-                </div>
-                <h2 className="font-display text-xl font-bold text-foreground">Prayer Times</h2>
-                <p className="text-sm text-muted-foreground">
-                  10 Dhu'l-Qi'dah 1447 AH <span className="text-foreground/60">(April 27, 2026)</span>
-                </p>
-              </div>
-              <div className="text-sm text-muted-foreground">1:59 am</div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {prayers.map((p) => {
-                const Icon = p.icon;
-                const active = p.name === "Dhuhr";
-                return (
-                  <div key={p.name} className={`rounded-xl border bg-background p-4 ${active ? "border-primary ring-1 ring-primary" : "border-transparent"}`}>
-                    <Icon className="mb-2 h-5 w-5 text-primary" />
-                    <div className="font-semibold">{p.name}</div>
-                    <div className="text-lg font-bold">{p.time}</div>
-                    <div className="text-xs text-muted-foreground">Iqamah: {p.iqamah}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <PrayerTimesCard />
         </div>
       </section>
 
