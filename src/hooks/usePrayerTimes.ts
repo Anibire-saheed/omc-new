@@ -7,6 +7,24 @@ export interface PrayerTime {
   time: string; // HH:mm 24h
   display: string; // 12h
   date: Date;
+  iqamah: string; // 12h iqamah time
+}
+
+// Minutes added to athan to determine Iqamah time
+const IQAMAH_OFFSETS: Record<PrayerName, number> = {
+  Fajr: 15,
+  Dhuhr: 15,
+  Asr: 15,
+  Maghrib: 5,
+  Isha: 15,
+};
+
+function addMinutes(hhmm: string, mins: number): string {
+  const [h, m] = hhmm.split(":").map((n) => parseInt(n, 10));
+  const total = h * 60 + m + mins;
+  const nh = Math.floor(total / 60) % 24;
+  const nm = total % 60;
+  return `${String(nh).padStart(2, "0")}:${String(nm).padStart(2, "0")}`;
 }
 
 export interface HijriDate {
@@ -116,6 +134,7 @@ export function usePrayerTimes() {
           time: t[n],
           display: to12h(t[n]),
           date: parseTimeToDate(t[n], now),
+          iqamah: to12h(addMinutes(t[n], IQAMAH_OFFSETS[n])),
         }));
         const { active, next } = computeActive(prayers, now);
 
