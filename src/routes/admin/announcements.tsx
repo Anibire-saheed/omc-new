@@ -73,7 +73,7 @@ function AdminAnnouncementsPage() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (searchInput !== search) {
-        navigate({ search: (prev) => ({ ...prev, search: searchInput, page: 1 }) });
+        navigate({ search: (prev: { page: number; limit: number; search: string }) => ({ ...prev, search: searchInput, page: 1 }) });
       }
     }, 350);
     return () => clearTimeout(t);
@@ -270,7 +270,7 @@ function AdminAnnouncementsPage() {
                   onClick={(e) => {
                     e.preventDefault();
                     if (page > 1)
-                      navigate({ search: (p) => ({ ...p, page: page - 1 }) });
+                      navigate({ search: (p: { page: number; limit: number; search: string }) => ({ ...p, page: page - 1 }) });
                   }}
                   className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                 />
@@ -283,7 +283,7 @@ function AdminAnnouncementsPage() {
                       isActive={n === page}
                       onClick={(e) => {
                         e.preventDefault();
-                        navigate({ search: (p) => ({ ...p, page: n }) });
+                        navigate({ search: (p: { page: number; limit: number; search: string }) => ({ ...p, page: n }) });
                       }}
                       className="cursor-pointer"
                     >
@@ -297,7 +297,7 @@ function AdminAnnouncementsPage() {
                   onClick={(e) => {
                     e.preventDefault();
                     if (page < totalPages)
-                      navigate({ search: (p) => ({ ...p, page: page + 1 }) });
+                      navigate({ search: (p: { page: number; limit: number; search: string }) => ({ ...p, page: page + 1 }) });
                   }}
                   className={
                     page >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
