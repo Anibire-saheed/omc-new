@@ -172,3 +172,113 @@ export async function listAnnouncements(params: {
 
   return { items, total, page, limit, totalPages };
 }
+
+// ── Media ────────────────────────────────────────────────────────────────────
+
+export interface Media {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  description?: string;
+  category?: string;
+  speaker?: string;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+}
+
+export interface MediaPayload {
+  title: string;
+  youtubeUrl: string;
+  description?: string;
+}
+
+export interface PaginatedMedia {
+  items: Media[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export async function createMedia(payload: MediaPayload) {
+  return authFetch<Media>("/media", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateMedia(id: string, payload: MediaPayload) {
+  return authFetch<Media>(`/media/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteMedia(id: string) {
+  return authFetch<null>(`/media/${id}`, { method: "DELETE" });
+}
+
+export async function getMedia(id: string) {
+  return authFetch<Media>(`/media/${id}`, { method: "GET" });
+}
+
+export async function listMedia(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<PaginatedMedia> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.search) qs.set("search", params.search);
+
+  const { ok, data } = await authFetch<unknown>(
+    `/media${qs.toString() ? `?${qs.toString()}` : ""}`,
+    { method: "GET" }
+  );
+
+  if (!ok) {
+    throw new Error(data.message ?? "Failed to load media");
+  }
+
+  const raw = data.data as
+    | Media[]
+    | {
+        items?: Media[];
+        data?: Media[];
+        results?: Media[];
+        total?: number;
+        totalItems?: number;
+        totalCount?: number;
+        count?: number;
+        totalPages?: number;
+        pages?: number;
+        page?: number;
+        currentPage?: number;
+        limit?: number;
+        perPage?: number;
+        pageSize?: number;
+      }
+    | undefined;
+
+  let items: Media[] = [];
+  let total = 0;
+  let page = params.page ?? 1;
+  let limit = params.limit ?? 10;
+  let totalPages = 1;
+
+  if (Array.isArray(raw)) {
+    items = raw;
+    total = raw.length;
+    totalPages = 1;
+  } else if (raw) {
+    items = raw.items ?? raw.data ?? raw.results ?? [];
+    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.page ?? raw.currentPage ?? page;
+    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+  }
+
+  return { items, total, page, limit, totalPages };
+}
