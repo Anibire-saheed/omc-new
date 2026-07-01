@@ -93,7 +93,7 @@ function AdminContactRequestsPage() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (searchInput !== search) {
-        navigate({ search: (prev) => ({ ...prev, search: searchInput, page: 1 }) });
+        navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, search: searchInput, page: 1 }) });
       }
     }, 350);
     return () => clearTimeout(t);
@@ -177,7 +177,7 @@ function AdminContactRequestsPage() {
           <button
             key={t}
             onClick={() =>
-              navigate({ search: (prev) => ({ ...prev, tab: t, page: 1 }) })
+              navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, tab: t, page: 1 }) })
             }
             className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               tab === t
@@ -264,7 +264,7 @@ function AdminContactRequestsPage() {
               <PaginationPrevious
                 onClick={(e) => {
                   e.preventDefault();
-                  if (page > 1) navigate({ search: (prev) => ({ ...prev, page: page - 1 }) });
+                  if (page > 1) navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, page: page - 1 }) });
                 }}
                 className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
               />
@@ -277,7 +277,7 @@ function AdminContactRequestsPage() {
                     isActive={p === page}
                     onClick={(e) => {
                       e.preventDefault();
-                      navigate({ search: (prev) => ({ ...prev, page: p }) });
+                      navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, page: p }) });
                     }}
                     className="cursor-pointer"
                   >
@@ -291,7 +291,7 @@ function AdminContactRequestsPage() {
                 onClick={(e) => {
                   e.preventDefault();
                   if (page < totalPages)
-                    navigate({ search: (prev) => ({ ...prev, page: page + 1 }) });
+                    navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, page: page + 1 }) });
                 }}
                 className={page >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
               />
