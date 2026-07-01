@@ -390,3 +390,28 @@ export async function listMessages(params: {
 
   return { items, total, page, limit, totalPages };
 }
+
+// ── Public: Send Message ─────────────────────────────────────────────────────
+
+export interface SendMessagePayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  message: string;
+}
+
+export async function sendMessage(payload: SendMessagePayload) {
+  const res = await fetch(`${BASE_URL}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  let data: ApiResponse;
+  try {
+    data = await res.json();
+  } catch {
+    data = { statusCode: res.status, message: res.statusText };
+  }
+  return { ok: res.ok, status: res.status, data };
+}
