@@ -1,17 +1,60 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Send, Twitter, Facebook, Youtube } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { PageBanner, SiteLayout } from "@/components/site/SiteLayout";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { sendMessage } from "@/lib/api";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
-  head: () => ({ meta: [{ title: "Contact Us — OMC Portal" }, { name: "description", content: "Get in touch with Omole Community Mosque." }] }),
+  head: () => ({
+    meta: [
+      { title: "Contact Us — OMC Portal" },
+      { name: "description", content: "Get in touch with Omole Community Mosque." },
+    ],
+  }),
 });
 
 function ContactPage() {
+  const [form, setForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+
+  const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.firstName || !form.lastName || !form.email || !form.phone || !form.message) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { ok, data } = await sendMessage(form);
+      const msg = data.message ?? (ok ? "Message sent" : "Failed to send message");
+      if (ok) {
+        toast.success(msg);
+        setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+      } else {
+        toast.error(msg);
+      }
+    } catch (err) {
+      toast.error((err as Error).message ?? "Failed to send message");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <SiteLayout>
       <PageBanner
@@ -22,13 +65,32 @@ function ContactPage() {
       <section className="mx-auto max-w-4xl px-6 py-12">
         <div className="rounded-2xl bg-card p-6 md:p-8">
           <h2 className="text-lg font-bold">Send Us A Message</h2>
-          <form className="mt-6 grid gap-5 md:grid-cols-2">
-            <div><Label>First Name:</Label><Input placeholder="Ahmed" className="mt-2 bg-background" /></div>
-            <div><Label>Last Name</Label><Input placeholder="Musa" className="mt-2 bg-background" /></div>
-            <div><Label>Email Address</Label><Input type="email" placeholder="musaahmed@gmail.com" className="mt-2 bg-background" /></div>
-            <div><Label>Phone Number</Label><Input placeholder="07023526514" className="mt-2 bg-background" /></div>
-            <div className="md:col-span-2"><Label>Your message</Label><Textarea placeholder="Start typing ..." rows={5} className="mt-2 bg-background" /></div>
-            <div className="md:col-span-2"><Button>Send Message</Button></div>
+          <form onSubmit={onSubmit} className="mt-6 grid gap-5 md:grid-cols-2">
+            <div>
+              <Label>First Name:</Label>
+              <Input value={form.firstName} onChange={update("firstName")} placeholder="Ahmed" className="mt-2 bg-background" />
+            </div>
+            <div>
+              <Label>Last Name</Label>
+              <Input value={form.lastName} onChange={update("lastName")} placeholder="Musa" className="mt-2 bg-background" />
+            </div>
+            <div>
+              <Label>Email Address</Label>
+              <Input type="email" value={form.email} onChange={update("email")} placeholder="musaahmed@gmail.com" className="mt-2 bg-background" />
+            </div>
+            <div>
+              <Label>Phone Number</Label>
+              <Input value={form.phone} onChange={update("phone")} placeholder="07023526514" className="mt-2 bg-background" />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Your message</Label>
+              <Textarea value={form.message} onChange={update("message")} placeholder="Start typing ..." rows={5} className="mt-2 bg-background" />
+            </div>
+            <div className="md:col-span-2">
+              <Button type="submit" disabled={submitting}>
+                {submitting ? "Sending..." : "Send Message"}
+              </Button>
+            </div>
           </form>
           <div className="mt-8">
             <h3 className="font-bold">Connect With Us</h3>
