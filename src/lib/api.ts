@@ -282,3 +282,111 @@ export async function listMedia(params: {
 
   return { items, total, page, limit, totalPages };
 }
+
+// ── Messages (Contact Requests) ──────────────────────────────────────────────
+
+export interface Message {
+  id: string;
+  name?: string;
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  phoneNumber?: string;
+  subject?: string;
+  message?: string;
+  content?: string;
+  isRead?: boolean;
+  read?: boolean;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+}
+
+export interface PaginatedMessages {
+  items: Message[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export async function getMessage(id: string) {
+  return authFetch<Message>(`/messages/${id}`, { method: "GET" });
+}
+
+export async function markMessageRead(id: string) {
+  return authFetch<Message>(`/messages/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ isRead: true }),
+  });
+}
+
+export async function deleteMessage(id: string) {
+  return authFetch<null>(`/messages/${id}`, { method: "DELETE" });
+}
+
+export async function listMessages(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isRead?: boolean;
+}): Promise<PaginatedMessages> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.search) qs.set("search", params.search);
+  if (typeof params.isRead === "boolean") qs.set("isRead", String(params.isRead));
+
+  const { ok, data } = await authFetch<unknown>(
+    `/messages${qs.toString() ? `?${qs.toString()}` : ""}`,
+    { method: "GET" }
+  );
+
+  if (!ok) {
+    throw new Error(data.message ?? "Failed to load messages");
+  }
+
+  const raw = data.data as
+    | Message[]
+    | {
+        items?: Message[];
+        data?: Message[];
+        results?: Message[];
+        total?: number;
+        totalItems?: number;
+        totalCount?: number;
+        count?: number;
+        totalPages?: number;
+        pages?: number;
+        page?: number;
+        currentPage?: number;
+        limit?: number;
+        perPage?: number;
+        pageSize?: number;
+      }
+    | undefined;
+
+  let items: Message[] = [];
+  let total = 0;
+  let page = params.page ?? 1;
+  let limit = params.limit ?? 10;
+  let totalPages = 1;
+
+  if (Array.isArray(raw)) {
+    items = raw;
+    total = raw.length;
+  } else if (raw) {
+    items = raw.items ?? raw.data ?? raw.results ?? [];
+    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.page ?? raw.currentPage ?? page;
+    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+  } else {
+    totalPages = 1;
+  }
+  if (!raw || Array.isArray(raw)) {
+    totalPages = Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+  }
+
+  return { items, total, page, limit, totalPages };
+}
