@@ -1,4 +1,4 @@
-import { getToken } from "@/lib/auth";
+import { getToken, clearToken } from "@/lib/auth";
 
 const BASE_URL = "https://omc.msgly.ng/api/v1";
 
@@ -20,6 +20,23 @@ export interface ApiResponse<T = unknown> {
   data?: T;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+}
+
+export interface PaginatedAnnouncements {
+  items: Announcement[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 async function authFetch<T = unknown>(
@@ -35,7 +52,21 @@ async function authFetch<T = unknown>(
       ...options.headers,
     },
   });
-  const data: ApiResponse<T> = await res.json();
+
+  let data: ApiResponse<T>;
+  try {
+    data = await res.json();
+  } catch {
+    data = { statusCode: res.status, message: res.statusText } as ApiResponse<T>;
+  }
+
+  if (res.status === 401) {
+    clearToken();
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/sign-in")) {
+      window.location.href = "/sign-in";
+    }
+  }
+
   return { ok: res.ok, status: res.status, data };
 }
 
@@ -57,8 +88,87 @@ export async function login(
 // ── Announcements ────────────────────────────────────────────────────────────
 
 export async function createAnnouncement(title: string, content: string) {
-  return authFetch("/announcements", {
+  return authFetch<Announcement>("/announcements", {
     method: "POST",
     body: JSON.stringify({ title, content }),
   });
+}
+
+export async function updateAnnouncement(
+  id: string,
+  payload: { title: string; content: string }
+) {
+  return authFetch<Announcement>(`/announcements/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAnnouncement(id: string) {
+  return authFetch<null>(`/announcements/${id}`, { method: "DELETE" });
+}
+
+export async function getAnnouncement(id: string) {
+  return authFetch<Announcement>(`/announcements/${id}`, { method: "GET" });
+}
+
+export async function listAnnouncements(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<PaginatedAnnouncements> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.search) qs.set("search", params.search);
+
+  const { ok, data } = await authFetch<unknown>(
+    `/announcements${qs.toString() ? `?${qs.toString()}` : ""}`,
+    { method: "GET" }
+  );
+
+  if (!ok) {
+    throw new Error(data.message ?? "Failed to load announcements");
+  }
+
+  // Tolerate multiple response shapes
+  const raw = data.data as
+    | Announcement[]
+    | {
+        items?: Announcement[];
+        data?: Announcement[];
+        results?: Announcement[];
+        total?: number;
+        totalItems?: number;
+        totalCount?: number;
+        count?: number;
+        totalPages?: number;
+        pages?: number;
+        page?: number;
+        currentPage?: number;
+        limit?: number;
+        perPage?: number;
+        pageSize?: number;
+      }
+    | undefined;
+
+  let items: Announcement[] = [];
+  let total = 0;
+  let page = params.page ?? 1;
+  let limit = params.limit ?? 10;
+  let totalPages = 1;
+
+  if (Array.isArray(raw)) {
+    items = raw;
+    total = raw.length;
+    totalPages = 1;
+  } else if (raw) {
+    items = raw.items ?? raw.data ?? raw.results ?? [];
+    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.page ?? raw.currentPage ?? page;
+    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+  }
+
+  return { items, total, page, limit, totalPages };
 }
