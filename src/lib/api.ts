@@ -415,3 +415,130 @@ export async function sendMessage(payload: SendMessagePayload) {
   }
   return { ok: res.ok, status: res.status, data };
 }
+
+// ── Members ──────────────────────────────────────────────────────────────────
+
+export interface Member {
+  id: string;
+  memberId?: string;
+  fullName: string;
+  gender?: string;
+  dateOfBirth?: string;
+  maritalStatus?: string;
+  phoneNumber?: string;
+  emailAddress?: string;
+  residentialAddress?: string;
+  occupation?: string;
+  highestEducationalQualification?: string;
+  emergencyContactFullName?: string;
+  emergencyContactRelationship?: string;
+  emergencyContactPhoneNumber?: string;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+}
+
+export interface RegisterMemberPayload {
+  fullName: string;
+  gender: string;
+  dateOfBirth: string;
+  maritalStatus: string;
+  phoneNumber: string;
+  emailAddress: string;
+  residentialAddress: string;
+  occupation: string;
+  highestEducationalQualification: string;
+  emergencyContactFullName: string;
+  emergencyContactRelationship: string;
+  emergencyContactPhoneNumber: string;
+}
+
+export interface PaginatedMembers {
+  items: Member[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export async function registerMember(payload: RegisterMemberPayload) {
+  const res = await fetch(`${BASE_URL}/members`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  let data: ApiResponse<Member>;
+  try {
+    data = await res.json();
+  } catch {
+    data = { statusCode: res.status, message: res.statusText };
+  }
+  return { ok: res.ok, status: res.status, data };
+}
+
+export async function getMember(id: string) {
+  return authFetch<Member>(`/members/${id}`, { method: "GET" });
+}
+
+export async function listMembers(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<PaginatedMembers> {
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.search) qs.set("search", params.search);
+
+  const { ok, data } = await authFetch<unknown>(
+    `/members${qs.toString() ? `?${qs.toString()}` : ""}`,
+    { method: "GET" }
+  );
+
+  if (!ok) {
+    throw new Error(data.message ?? "Failed to load members");
+  }
+
+  const raw = data.data as
+    | Member[]
+    | {
+        items?: Member[];
+        data?: Member[];
+        results?: Member[];
+        total?: number;
+        totalItems?: number;
+        totalCount?: number;
+        count?: number;
+        totalPages?: number;
+        pages?: number;
+        page?: number;
+        currentPage?: number;
+        limit?: number;
+        perPage?: number;
+        pageSize?: number;
+      }
+    | undefined;
+
+  let items: Member[] = [];
+  let total = 0;
+  let page = params.page ?? 1;
+  let limit = params.limit ?? 10;
+  let totalPages = 1;
+
+  if (Array.isArray(raw)) {
+    items = raw;
+    total = raw.length;
+  } else if (raw) {
+    items = raw.items ?? raw.data ?? raw.results ?? [];
+    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.page ?? raw.currentPage ?? page;
+    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+  }
+  if (!raw || Array.isArray(raw)) {
+    totalPages = Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+  }
+
+  return { items, total, page, limit, totalPages };
+}
+
