@@ -204,7 +204,7 @@ function AdminMembersPage() {
       )}
 
       <Dialog open={!!viewingId} onOpenChange={(open) => !open && setViewingId(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Member Details</DialogTitle>
             <DialogDescription>Full profile information</DialogDescription>
