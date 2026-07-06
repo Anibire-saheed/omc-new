@@ -110,5 +110,19 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
-  h1, h2, h3 { font-family: var(--font-display); }
+  h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); }
+  h1 { font-size: 1.75rem; line-height: 1.2; }
+  h2 { font-size: 1.5rem; line-height: 1.25; }
+  h3 { font-size: 1.375rem; line-height: 1.3; }
+  h4 { font-size: 1.25rem; line-height: 1.3; }
+  h5, h6 { font-size: 1.125rem; line-height: 1.35; }
 }
+
+@layer utilities {
+  /* Global: no drop shadows anywhere */
+  *, *::before, *::after {
+    box-shadow: none !important;
+    filter: none;
+  }
+}
+
