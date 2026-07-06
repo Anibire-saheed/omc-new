@@ -161,7 +161,7 @@ function MembershipPage() {
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button type="submit" disabled={submitting}>
             {submitting ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting…</>) : "Submit application"}
           </Button>
           <p className="text-center text-xs text-muted-foreground">
