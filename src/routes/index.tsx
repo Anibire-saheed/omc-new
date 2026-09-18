@@ -1,13 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Users, PlayCircle, Megaphone, Calendar, AlertCircle, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { Users, PlayCircle, Megaphone, AlertCircle } from "lucide-react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import heroImg from "@/assets/mosque-hero.jpg";
-import announcementImg from "@/assets/announcement-speaker.png.asset.json";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PrayerTimesCard } from "@/components/site/PrayerTimesCard";
 import { listAnnouncements } from "@/lib/api";
-import { useIslamicDates } from "@/hooks/useIslamicDates";
 import {
   Dialog,
   DialogContent,
@@ -34,127 +32,83 @@ function formatDate(d?: string) {
   return dt.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
-function LatestAnnouncement() {
-  const [open, setOpen] = useState(false);
+function AnnouncementsStrip() {
+  const [selected, setSelected] = useState<{ title: string; content: string; createdAt?: string; created_at?: string } | null>(null);
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["home-latest-announcement"],
-    queryFn: () => listAnnouncements({ page: 1, limit: 1 }),
+    queryKey: ["home-announcements"],
+    queryFn: () => listAnnouncements({ page: 1, limit: 5 }),
   });
 
-  const latest = data?.items[0];
+  const items = data?.items ?? [];
 
   return (
-    <div className="rounded-2xl bg-brand-cream p-[18px] md:col-span-2">
+    <div className="rounded-2xl bg-brand-cream p-[18px]">
       <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-background text-primary">
         <Megaphone className="h-4 w-4" />
       </div>
+      <h3 className="font-display text-xl font-bold">Announcements</h3>
 
       {isLoading && (
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-2/3" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
+        <div className="mt-3 flex items-center gap-4">
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-5 w-52" />
         </div>
       )}
 
       {isError && (
-        <div className="flex items-center gap-2 text-sm text-destructive">
+        <div className="mt-3 flex items-center gap-2 text-sm text-destructive">
           <AlertCircle className="h-4 w-4" />
-          {(error as Error)?.message ?? "Failed to load announcement"}
+          {(error as Error)?.message ?? "Failed to load announcements"}
         </div>
       )}
 
-      {!isLoading && !isError && !latest && (
-        <p className="text-sm text-muted-foreground">No announcements yet.</p>
+      {!isLoading && !isError && items.length === 0 && (
+        <p className="mt-3 text-sm text-muted-foreground">No announcements yet.</p>
       )}
 
-      {latest && (
-        <>
-          <h3 className="font-display text-xl font-bold">{latest.title}</h3>
-          <p className="mt-2 whitespace-pre-line text-sm text-foreground/80 line-clamp-2">
-            {latest.content}
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Posted — {formatDate(latest.createdAt ?? latest.created_at) || "Recently"}
-          </p>
-          <button
-            onClick={() => setOpen(true)}
-            className="mt-3 rounded-md bg-background px-4 py-3 text-sm text-primary hover:bg-background/70"
+      {items.length > 0 && (
+        <div className="mt-3 flex items-center gap-4">
+          {/* Scrolling announcements */}
+          <div className="min-w-0 flex-1 overflow-x-auto pb-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary/40 [&::-webkit-scrollbar-track]:bg-transparent">
+            <div className="flex items-center">
+              {items.map((it, i) => (
+                <Fragment key={it.id}>
+                  {i > 0 && <div className="h-6 w-px shrink-0 bg-primary/30" aria-hidden />}
+                  <button
+                    type="button"
+                    onClick={() => setSelected(it)}
+                    className="shrink-0 whitespace-nowrap px-5 text-sm font-medium text-foreground/85 transition-colors hover:text-primary"
+                  >
+                    {it.title}
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* Static "See more" */}
+          <Link
+            to="/announcements"
+            className="shrink-0 border-l border-primary/30 py-1 pl-4 text-sm font-semibold text-primary hover:underline"
           >
-            Read more...
-          </button>
-          <img
-            src={announcementImg.url}
-            alt="Community announcement"
-            width={1280}
-            height={720}
-            loading="lazy"
-            className="mt-5 w-full rounded-xl object-cover"
-          />
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>{latest.title}</DialogTitle>
-                <DialogDescription>
-                  Posted — {formatDate(latest.createdAt ?? latest.created_at) || "Recently"}
-                </DialogDescription>
-              </DialogHeader>
-              <p className="whitespace-pre-line text-sm text-foreground/85">{latest.content}</p>
-            </DialogContent>
-          </Dialog>
-        </>
-      )}
-
-      <div className="mt-4 flex justify-end">
-        <Link
-          to="/announcements"
-          className="rounded-md bg-primary px-[18px] py-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          View All Announcements
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function ImportantDates() {
-  const { data, loading, error } = useIslamicDates(3);
-
-  return (
-    <div className="rounded-2xl bg-card p-[18px]">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-background text-primary">
-        <Calendar className="h-4 w-4" />
-      </div>
-      <h3 className="font-display text-xl font-bold">Important Dates</h3>
-
-      {loading && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading dates…
+            See more
+          </Link>
         </div>
       )}
 
-      {error && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4" /> {error}
-        </div>
-      )}
-
-      {!loading && !error && data && data.length === 0 && (
-        <p className="mt-4 text-sm text-muted-foreground">No upcoming dates.</p>
-      )}
-
-      {data && data.length > 0 && (
-        <ul className="mt-4 space-y-4">
-          {data.map((h) => (
-            <li key={`${h.name}-${h.hijri}`} className="border-b pb-3 last:border-0">
-              <div className="font-semibold text-primary">{h.name}</div>
-              <div className="text-xs text-muted-foreground">
-                {h.hijri} ({h.gregorian})
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Read-more modal */}
+      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selected?.title}</DialogTitle>
+            <DialogDescription>
+              Posted — {formatDate(selected?.createdAt ?? selected?.created_at) || "Recently"}
+            </DialogDescription>
+          </DialogHeader>
+          <p className="whitespace-pre-line text-sm text-foreground/85">{selected?.content}</p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -186,10 +140,9 @@ function Index() {
         </div>
       </section>
 
-      {/* Latest announcement + Important dates */}
-      <section className="mx-auto grid max-w-6xl gap-6 px-6 pb-16 md:grid-cols-3">
-        <LatestAnnouncement />
-        <ImportantDates />
+      {/* Announcements strip */}
+      <section className="mx-auto max-w-6xl px-6 pb-16">
+        <AnnouncementsStrip />
       </section>
     </SiteLayout>
   );
