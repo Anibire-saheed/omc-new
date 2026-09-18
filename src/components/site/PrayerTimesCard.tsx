@@ -16,13 +16,10 @@ export function PrayerTimesCard() {
   const clock = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div className="rounded-2xl bg-brand-cream p-6 shadow-xl">
+    <div className="rounded-xl bg-brand-cream p-6">
       <div className="mb-4 flex items-start justify-between">
         <div>
-          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-md bg-background text-primary">
-            <Star className="h-4 w-4" />
-          </div>
-          <h2 className="font-display text-xl font-bold text-foreground">Prayer Times</h2>
+          <h2 className="font-display text-[12px] font-extrabold text-foreground">Prayer Times</h2>
           {loading && <p className="text-sm text-muted-foreground">Loading dates…</p>}
           {data && (
             <p className="text-sm text-muted-foreground">

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Megaphone, Calendar, AlertCircle } from "lucide-react";
+import { Megaphone, Search, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { PageBanner, SiteLayout } from "@/components/site/SiteLayout";
@@ -39,27 +39,51 @@ function AnnouncementsPage() {
 
   return (
     <SiteLayout>
-      <PageBanner
-        icon={<Megaphone className="h-6 w-6" />}
-        title="Announcements"
-        subtitle="Stay informed with the latest news, notices, and updates from Omole Community Mosque."
-      />
-      <section className="mx-auto max-w-3xl space-y-5 px-6 py-12">
+
+      <section className="mx-auto max-w-7xl space-y-5 px-6 py-12">
+        <div>
+        <h1 className="font-display text-4xl font-bold text-brand-brown">Announcements</h1>
+        <p className="mt-2 text-brand-brown/80">
+          Stay informed with the latest news, notices, and updates from Omole Community Mosque.
+        </p>
+        </div>
+        {/* <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPage(1);
+            setSearch(searchInput.trim());
+          }}
+          className="flex w-fit gap-2"
+        >
+          <Input
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search announcements..."
+            className="bg-background h-full"
+          />
+          <Button type="submit" variant="outline">Search</Button>
+        </form> */}
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setSearch(searchInput.trim());
           }}
-          className="flex gap-2"
+          className="mt-6 flex w-fit gap-3"
         >
-          <Input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search announcements..."
-            className="bg-background"
-          />
-          <Button type="submit" variant="outline">Search</Button>
+          <div className="relative flex">
+            <div className="absolute h-full flex items-center pl-4">
+            <Search className="size-5" />
+            </div>
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search announcement"
+              className="border-0 bg-transparent pl-14 bg-brand-cream h-full"
+            />
+          </div>
+          <Button type="submit">Search</Button>
         </form>
 
         {isLoading && (
@@ -90,13 +114,14 @@ function AnnouncementsPage() {
         {data?.items.map((it, i) => (
           <article
             key={it.id}
-            className={`rounded-2xl bg-card p-6 ${i === 0 && page === 1 ? "border-b-4 border-primary" : ""}`}
+            className="rounded-2xl bg-card p-6"
           >
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Calendar className="h-4 w-4" /> {formatDate(it.createdAt ?? it.created_at)}
+            <p className=" text-[16px] font-bold">{it.title}</p>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium border-b pb-4">
+            {formatDate(it.createdAt ?? it.created_at)}
             </div>
-            <h3 className="mt-2 text-lg font-bold">{it.title}</h3>
-            <p className="mt-2 whitespace-pre-line text-sm text-foreground/85">{it.content}</p>
+            
+            <p className="pt-4 whitespace-pre-line text-sm text-foreground/85">{it.content}</p>
           </article>
         ))}
 

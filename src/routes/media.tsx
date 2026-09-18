@@ -79,15 +79,17 @@ function MediaPage() {
             setPage(1);
             setSearch(searchInput.trim());
           }}
-          className="mt-6 flex gap-3 rounded-2xl bg-brand-cream p-3"
+          className="mt-6 flex w-fit gap-3"
         >
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+          <div className="relative flex">
+            <div className="absolute h-full flex items-center pl-4">
+            <Search className="size-5" />
+            </div>
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by title or speaker"
-              className="border-0 bg-transparent pl-10"
+              className="border-0 bg-transparent pl-14 bg-brand-cream h-full"
             />
           </div>
           <Button type="submit">Search</Button>
@@ -122,13 +124,13 @@ function MediaPage() {
         )}
 
         {data && data.items.length > 0 && (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {data.items.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setSelected(m)}
-                className="overflow-hidden rounded-2xl bg-card text-left transition hover:shadow-md"
+                className="rounded-t-lg overflow-hidden text-left "
               >
                 <div className="relative aspect-video">
                   <img
@@ -144,15 +146,15 @@ function MediaPage() {
                     <Play className="h-14 w-14 rounded-full bg-white/90 p-3 text-foreground" />
                   </div>
                 </div>
-                <div className="p-5">
+                <div className="pt-2">
                   {m.category && (
                     <div className="flex items-center gap-2 text-sm text-primary">
                       <Folder className="h-4 w-4" /> {m.category}
                     </div>
                   )}
-                  <h3 className="mt-2 text-base font-bold text-primary">{m.title}</h3>
+                  <p className="text-md font-bold text-primary">{m.title}</p>
                   {m.speaker && <p className="mt-2 text-sm font-semibold">{m.speaker}</p>}
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[14px] font-medium mt-1 text-muted-foreground">
                     {formatDate(m.createdAt ?? m.created_at)}
                   </p>
                 </div>
@@ -185,13 +187,7 @@ function MediaPage() {
       </section>
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{selected?.title}</DialogTitle>
-            {selected?.description && (
-              <DialogDescription>{selected.description}</DialogDescription>
-            )}
-          </DialogHeader>
+        <DialogContent className="max-w-3xl p-[1px]">
           {selectedId ? (
             <div className="aspect-video w-full overflow-hidden rounded-lg">
               <iframe

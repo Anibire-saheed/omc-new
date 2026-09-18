@@ -57,14 +57,16 @@ function ContactPage() {
 
   return (
     <SiteLayout>
-      <PageBanner
-        icon={<Send className="h-6 w-6" />}
-        title="Get In Touch"
-        subtitle="Have questions or need assistance? We're here to help. Reach out to us through any of the channels below."
-      />
-      <section className="mx-auto max-w-4xl px-6 py-12">
+      <section className="mx-auto max-w-5xl px-6 py-12">
+        <div className="mb-8">
+        <h1 className="font-display text-4xl font-bold text-brand-brown">Get In Touch</h1>
+        <p className="mt-2 text-brand-brown/80 md:w-1/2">
+          Have questions or need assistance? We're here to help. Reach out to us through any of the channels below.
+        </p>
+        </div>
+
         <div className="rounded-2xl bg-card p-6 md:p-8">
-          <h2 className="text-lg font-bold">Send Us A Message</h2>
+          <p className="text-lg font-bold">Send Us A Message</p>
           <form onSubmit={onSubmit} className="mt-6 grid gap-5 md:grid-cols-2">
             <div>
               <Label>First Name:</Label>
