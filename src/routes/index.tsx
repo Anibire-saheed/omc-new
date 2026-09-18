@@ -103,6 +103,40 @@ function AnnouncementsStrip() {
   );
 }
 
+function truncateDetails(s?: string, max = 120) {
+  if (!s) return "";
+  const clean = s.replace(/\s+/g, " ").trim();
+  return clean.length > max ? `${clean.slice(0, max).trimEnd()}…` : clean;
+}
+
+function StripItems({
+  items,
+  onSelect,
+  hidden,
+}: {
+  items: { id: string; title: string; content: string; createdAt?: string; created_at?: string }[];
+  onSelect: (it: { title: string; content: string; createdAt?: string; created_at?: string }) => void;
+  hidden?: boolean;
+}) {
+  return (
+    <div className="flex items-center" aria-hidden={hidden || undefined}>
+      {items.map((it, i) => (
+        <Fragment key={`${it.id}-${i}`}>
+          {i > 0 && <span className="shrink-0 text-primary/40" aria-hidden>|</span>}
+          <button
+            type="button"
+            onClick={() => onSelect(it)}
+            className="shrink-0 whitespace-nowrap px-5 text-sm transition-colors hover:text-primary"
+          >
+            <span className="font-bold text-primary">{it.title}:</span>{" "}
+            <span className="text-foreground/85">{truncateDetails(it.content)}</span>
+          </button>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
 function Index() {
   return (
     <SiteLayout>
