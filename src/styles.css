@@ -131,4 +131,11 @@
   h5, h6 { font-size: 1.125rem !important; line-height: 1.35 !important; }
 }
 
+/* Homepage announcements ticker */
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+
 
