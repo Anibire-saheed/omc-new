@@ -69,21 +69,11 @@ function AnnouncementsStrip() {
 
       {items.length > 0 && (
         <div className="mt-3 flex items-center gap-4">
-          {/* Scrolling announcements */}
-          <div className="min-w-0 flex-1 overflow-x-auto pb-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary/40 [&::-webkit-scrollbar-track]:bg-transparent">
-            <div className="flex items-center">
-              {items.map((it, i) => (
-                <Fragment key={it.id}>
-                  {i > 0 && <div className="h-6 w-px shrink-0 bg-primary/30" aria-hidden />}
-                  <button
-                    type="button"
-                    onClick={() => setSelected(it)}
-                    className="shrink-0 whitespace-nowrap px-5 text-sm font-medium text-foreground/85 transition-colors hover:text-primary"
-                  >
-                    {it.title}
-                  </button>
-                </Fragment>
-              ))}
+          {/* Auto-scrolling announcements ticker */}
+          <div className="group relative min-w-0 flex-1 overflow-hidden">
+            <div className="flex w-max items-center animate-[ticker-scroll_40s_linear_infinite] group-hover:[animation-play-state:paused]">
+              <StripItems items={items} onSelect={setSelected} />
+              <StripItems items={items} onSelect={setSelected} hidden />
             </div>
           </div>
 
