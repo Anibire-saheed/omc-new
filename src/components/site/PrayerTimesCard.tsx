@@ -28,7 +28,9 @@ export function PrayerTimesCard() {
             </p>
           )}
         </div>
-        <div className="text-sm text-muted-foreground">{clock}</div>
+        <div className="min-w-0 text-right">
+          <div className="whitespace-nowrap text-sm text-muted-foreground">{clock}</div>
+        </div>
       </div>
 
       {error && (
@@ -42,17 +44,19 @@ export function PrayerTimesCard() {
           ? Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="h-24 animate-pulse rounded-xl bg-background/60" />
             ))
-          : data?.prayers.map((p) => {
+          : data?.prayers.map((p, i) => {
               const Icon = ICONS[p.name];
               const active = data.active === p.name;
+              const last = i === data.prayers.length - 1;
               return (
                 <div
                   key={p.name}
                   className={cn(
                     "rounded-xl border-2 bg-background p-4 transition-all duration-300",
                     active
-                      ? "border-primary shadow-md"
+                      ? "border-primary"
                       : "border-transparent",
+                    last && "col-span-2 lg:col-span-1",
                   )}
                   aria-current={active ? "true" : undefined}
                 >

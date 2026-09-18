@@ -138,7 +138,7 @@ function Index() {
   return (
     <SiteLayout>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden h-[90vh]">
+      <section className="relative isolate overflow-hidden min-h-[90vh] py-14 md:h-[90vh] md:py-0">
         <img src={heroImg} alt="" width={1920} className="absolute inset-0 -z-10 w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-black/50" />
         <div className="h-full items-center grid w-full">
