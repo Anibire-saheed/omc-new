@@ -1,7 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { Eye, Trash2, Loader2, Search, Mail, AlertCircle } from "lucide-react";
+import {
+  RiEyeLine as Eye,
+  RiDeleteBinLine as Trash2,
+  RiLoader4Line as Loader2,
+  RiSearchLine as Search,
+  RiMailLine as Mail,
+  RiErrorWarningLine as AlertCircle,
+} from "@remixicon/react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { AdminLayout } from "@/components/site/AdminLayout";
@@ -218,9 +225,14 @@ function AdminContactRequestsPage() {
         ) : (
           <div className="divide-y">
             {items.map((msg) => (
-              <div key={msg.id} className="flex items-start justify-between gap-4 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+              <div key={msg.id} className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => openView(msg)}
+                  className="min-w-0 flex-1 cursor-pointer px-5 py-4 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                  aria-label={`Read message from ${getName(msg)}`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className={`truncate text-sm ${isUnread(msg) ? "font-semibold" : "font-medium"}`}>
                       {getName(msg)}
                     </p>
@@ -237,8 +249,12 @@ function AdminContactRequestsPage() {
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     {msg.email ?? getPhone(msg)}
                   </p>
-                </div>
-                <div className="flex flex-shrink-0 gap-1">
+                  <p className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-foreground/80">
+                    {getBody(msg)}
+                  </p>
+                  <span className="mt-2 inline-block text-xs font-medium text-primary">Read message</span>
+                </button>
+                <div className="flex flex-shrink-0 gap-1 pr-3 pt-3">
                   <Button size="icon" variant="ghost" onClick={() => openView(msg)} title="View">
                     <Eye className="h-4 w-4" />
                   </Button>
@@ -259,7 +275,7 @@ function AdminContactRequestsPage() {
 
       {totalPages > 1 && (
         <Pagination className="mt-4">
-          <PaginationContent>
+          <PaginationContent className="flex-wrap justify-center">
             <PaginationItem>
               <PaginationPrevious
                 onClick={(e) => {
@@ -302,7 +318,7 @@ function AdminContactRequestsPage() {
 
       {/* View dialog */}
       <Dialog open={!!viewingId} onOpenChange={(open) => !open && setViewingId(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-h-[85dvh] max-w-lg overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Message</DialogTitle>
             <DialogDescription>Contact request details</DialogDescription>
@@ -319,7 +335,7 @@ function AdminContactRequestsPage() {
             </p>
           ) : viewing ? (
             <div className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 break-words sm:grid-cols-2">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Name</p>
                   <p>{getName(viewing)}</p>
@@ -337,7 +353,7 @@ function AdminContactRequestsPage() {
                   <p>{getPhone(viewing)}</p>
                 </div>
                 {viewing.subject && (
-                  <div className="col-span-2">
+                  <div className="sm:col-span-2">
                     <p className="text-xs font-medium text-muted-foreground">Subject</p>
                     <p>{viewing.subject}</p>
                   </div>
@@ -345,7 +361,7 @@ function AdminContactRequestsPage() {
               </div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">Message</p>
-                <p className="mt-1 whitespace-pre-wrap rounded-md border bg-muted/30 p-3">
+                <p className="mt-2 whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-4 text-base leading-relaxed">
                   {getBody(viewing)}
                 </p>
               </div>

@@ -135,6 +135,7 @@ export async function listAnnouncements(params: {
   const raw = data.data as
     | Announcement[]
     | {
+        meta?: { total?: number; page?: number; limit?: number; totalPages?: number };
         items?: Announcement[];
         data?: Announcement[];
         results?: Announcement[];
@@ -164,10 +165,10 @@ export async function listAnnouncements(params: {
     totalPages = 1;
   } else if (raw) {
     items = raw.items ?? raw.data ?? raw.results ?? [];
-    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
-    page = raw.page ?? raw.currentPage ?? page;
-    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
-    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+    total = raw.meta?.total ?? raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.meta?.page ?? raw.page ?? raw.currentPage ?? page;
+    limit = raw.meta?.limit ?? raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.meta?.totalPages ?? raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
   }
 
   return { items, total, page, limit, totalPages };
@@ -245,6 +246,7 @@ export async function listMedia(params: {
   const raw = data.data as
     | Media[]
     | {
+        meta?: { total?: number; page?: number; limit?: number; totalPages?: number };
         items?: Media[];
         data?: Media[];
         results?: Media[];
@@ -274,10 +276,10 @@ export async function listMedia(params: {
     totalPages = 1;
   } else if (raw) {
     items = raw.items ?? raw.data ?? raw.results ?? [];
-    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
-    page = raw.page ?? raw.currentPage ?? page;
-    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
-    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+    total = raw.meta?.total ?? raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.meta?.page ?? raw.page ?? raw.currentPage ?? page;
+    limit = raw.meta?.limit ?? raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.meta?.totalPages ?? raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
   }
 
   return { items, total, page, limit, totalPages };
@@ -502,6 +504,7 @@ export async function listMembers(params: {
   const raw = data.data as
     | Member[]
     | {
+        meta?: { total?: number; page?: number; limit?: number; totalPages?: number };
         items?: Member[];
         data?: Member[];
         results?: Member[];
@@ -530,10 +533,10 @@ export async function listMembers(params: {
     total = raw.length;
   } else if (raw) {
     items = raw.items ?? raw.data ?? raw.results ?? [];
-    total = raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
-    page = raw.page ?? raw.currentPage ?? page;
-    limit = raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
-    totalPages = raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
+    total = raw.meta?.total ?? raw.total ?? raw.totalItems ?? raw.totalCount ?? raw.count ?? items.length;
+    page = raw.meta?.page ?? raw.page ?? raw.currentPage ?? page;
+    limit = raw.meta?.limit ?? raw.limit ?? raw.perPage ?? raw.pageSize ?? limit;
+    totalPages = raw.meta?.totalPages ?? raw.totalPages ?? raw.pages ?? Math.max(1, Math.ceil(total / Math.max(limit, 1)));
   }
   if (!raw || Array.isArray(raw)) {
     totalPages = Math.max(1, Math.ceil(total / Math.max(limit, 1)));

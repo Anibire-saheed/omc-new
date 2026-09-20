@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Megaphone, Search, AlertCircle } from "lucide-react";
+import {
+  RiMegaphoneLine as Megaphone,
+  RiSearchLine as Search,
+  RiErrorWarningLine as AlertCircle,
+} from "@remixicon/react";
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { PageBanner, SiteLayout } from "@/components/site/SiteLayout";
@@ -13,7 +17,10 @@ export const Route = createFileRoute("/announcements")({
   head: () => ({
     meta: [
       { title: "Announcements — OMC Portal" },
-      { name: "description", content: "Latest news, notices, and updates from Omole Community Mosque." },
+      {
+        name: "description",
+        content: "Latest news, notices, and updates from Omole Community Mosque.",
+      },
     ],
   }),
 });
@@ -39,13 +46,12 @@ function AnnouncementsPage() {
 
   return (
     <SiteLayout>
-
       <section className="mx-auto max-w-7xl space-y-5 px-6 py-12">
         <div>
-        <h1 className="font-display text-4xl font-bold text-brand-brown">Announcements</h1>
-        <p className="mt-2 text-brand-brown/80">
-          Stay informed with the latest news, notices, and updates from Omole Community Mosque.
-        </p>
+          <h1 className="font-display text-4xl font-bold text-brand-brown">Announcements</h1>
+          <p className="mt-2 text-brand-brown/80">
+            Stay informed with the latest news, notices, and updates from Omole Community Mosque.
+          </p>
         </div>
         {/* <form
           onSubmit={(e) => {
@@ -74,7 +80,7 @@ function AnnouncementsPage() {
         >
           <div className="relative flex">
             <div className="absolute h-full flex items-center pl-4">
-            <Search className="size-5" />
+              <Search className="size-5" />
             </div>
             <Input
               value={searchInput}
@@ -112,15 +118,12 @@ function AnnouncementsPage() {
         )}
 
         {data?.items.map((it, i) => (
-          <article
-            key={it.id}
-            className="rounded-2xl bg-card p-6"
-          >
+          <article key={it.id} className="rounded-2xl bg-card p-6">
             <p className=" text-[16px] font-bold">{it.title}</p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium border-b pb-4">
-            {formatDate(it.createdAt ?? it.created_at)}
+              {formatDate(it.createdAt ?? it.created_at)}
             </div>
-            
+
             <p className="pt-4 whitespace-pre-line text-sm text-foreground/85">{it.content}</p>
           </article>
         ))}

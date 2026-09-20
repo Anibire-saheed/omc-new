@@ -1,6 +1,6 @@
 import * as React from "react";
 import { OTPInput, OTPInputContext } from "input-otp";
-import { Minus } from "lucide-react";
+import { RiSubtractLine as Minus } from "@remixicon/react";
 
 import { cn } from "@/lib/utils";
 

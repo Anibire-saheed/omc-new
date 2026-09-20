@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  RiArrowDownSLine as ChevronDownIcon,
+  RiArrowLeftSLine as ChevronLeftIcon,
+  RiArrowRightSLine as ChevronRightIcon,
+} from "@remixicon/react";
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import { cn } from "@/lib/utils";

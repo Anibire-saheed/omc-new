@@ -1,10 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Users, PlayCircle, Megaphone, AlertCircle } from "lucide-react";
+import {
+  RiGroupLine as Users,
+  RiMegaphoneLine as Megaphone,
+  RiErrorWarningLine as AlertCircle,
+} from "@remixicon/react";
 import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import heroImg from "@/assets/mosque-hero.jpg";
+import donationImg from "@/assets/community-donation.png";
+import communityImg from "@/assets/community-announcements.png";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { AboutSection } from "@/components/site/AboutSection";
+import { ContactSection } from "@/components/site/ContactSection";
 import { PrayerTimesCard } from "@/components/site/PrayerTimesCard";
+import { HomeFeature, MediaLibraryFeature } from "@/components/site/MediaLibraryFeature";
 import { listAnnouncements } from "@/lib/api";
 import {
   Dialog,
@@ -20,7 +29,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "OMC Portal — Omole Community Mosque" },
-      { name: "description", content: "Prayer times, donations, announcements and media library for Omole Community Mosque." },
+      {
+        name: "description",
+        content:
+          "Prayer times, donations, announcements and media library for Omole Community Mosque.",
+      },
     ],
   }),
 });
@@ -33,7 +46,12 @@ function formatDate(d?: string) {
 }
 
 function AnnouncementsStrip() {
-  const [selected, setSelected] = useState<{ title: string; content: string; createdAt?: string; created_at?: string } | null>(null);
+  const [selected, setSelected] = useState<{
+    title: string;
+    content: string;
+    createdAt?: string;
+    created_at?: string;
+  } | null>(null);
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["home-announcements"],
     queryFn: () => listAnnouncements({ page: 1, limit: 5 }),
@@ -112,14 +130,23 @@ function StripItems({
   hidden,
 }: {
   items: { id: string; title: string; content: string; createdAt?: string; created_at?: string }[];
-  onSelect: (it: { title: string; content: string; createdAt?: string; created_at?: string }) => void;
+  onSelect: (it: {
+    title: string;
+    content: string;
+    createdAt?: string;
+    created_at?: string;
+  }) => void;
   hidden?: boolean;
 }) {
   return (
     <div className="flex items-center" aria-hidden={hidden || undefined}>
       {items.map((it, i) => (
         <Fragment key={`${it.id}-${i}`}>
-          {i > 0 && <span className="shrink-0 text-primary/40" aria-hidden>|</span>}
+          {i > 0 && (
+            <span className="shrink-0 text-primary/40" aria-hidden>
+              |
+            </span>
+          )}
           <button
             type="button"
             onClick={() => onSelect(it)}
@@ -139,20 +166,26 @@ function Index() {
     <SiteLayout>
       {/* Hero */}
       <section className="relative isolate overflow-hidden min-h-[90vh] py-14 md:h-[90vh] md:py-0">
-        <img src={heroImg} alt="" width={1920} className="absolute inset-0 -z-10 w-full object-cover" />
+        <img
+          src={heroImg}
+          alt=""
+          width={1920}
+          className="absolute inset-0 -z-10 w-full object-cover"
+        />
         <div className="absolute inset-0 -z-10 bg-black/50" />
         <div className="h-full items-center grid w-full">
           <div>
-        <div className="mx-auto max-w-6xl px-6 pb-8 text-center text-white">
-          <h1 className="font-display text-4xl font-bold md:text-5xl">Assalam Alaykum!</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm md:text-base text-white/90">
-            Welcome to the Omole Community Mosque digital portal. Your hub for spiritual growth, community connection, and supporting our mission.
-          </p>
-        </div>
-        <div className="mx-auto max-w-6xl px-6">
-          <PrayerTimesCard />
-        </div>
-        </div>
+            <div className="mx-auto max-w-6xl px-6 pb-8 text-center text-white">
+              <h1 className="font-display text-4xl font-bold md:text-5xl">Assalam Alaykum!</h1>
+              <p className="mx-auto mt-3 max-w-2xl text-sm md:text-base text-white/90">
+                Welcome to the Omole Community Mosque digital portal. Your hub for spiritual growth,
+                community connection, and supporting our mission.
+              </p>
+            </div>
+            <div className="mx-auto max-w-6xl px-6">
+              <PrayerTimesCard />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -161,29 +194,55 @@ function Index() {
         <AnnouncementsStrip />
       </section>
 
-      {/* Feature cards */}
-      <section className="mx-auto max-w-6xl px-6">
-        <div className="grid divide-y md:divide-y-0 md:divide-x md:grid-cols-3 bg-brand-cream/50 p-4 rounded-lg">
-          <FeatureCard icon={<Users className="h-5 w-5" />} title="Make a Donation" body="Support the mosque through Zakat, dues, or general donations" cta="Donate!" to="/donate" />
-          <FeatureCard icon={<PlayCircle className="h-5 w-5" />} title="Media Library" body="Access recorded sermons, lectures, and educational content" cta="Explore Media" to="/media" />
-          <FeatureCard icon={<Megaphone className="h-5 w-5" />} title="Community Announcements" body="Stay updated with the latest news and events from our mosque community" cta="Read Announcements" to="/announcements" />
-        </div>
-      </section>
+      <AboutSection />
 
-      
+      <MediaLibraryFeature />
+
+      <HomeFeature
+        id="donation-heading"
+        grayBackground
+        image={donationImg}
+        imageAlt="A Muslim man handing a food donation box to another Muslim man"
+        illustration
+        compactCaption
+        imageRight
+        icon={<Users aria-hidden="true" className="mb-2 h-5 w-5" />}
+        caption="Give with purpose"
+        captionBody="Your generosity helps our mosque and community grow together."
+        label="Make a Donation"
+        heading="A little kindness —"
+        emphasis="a lasting difference."
+        description="Support the place where we pray, learn, and come together. Your contributions help maintain our mosque, sustain community programs, and support those in need."
+        points={[
+          "Contribute through Zakat, membership dues, or a general donation.",
+          "Help keep our shared spaces welcoming for everyone in the community.",
+        ]}
+        to="/donate"
+        cta="Make a Donation"
+      />
+
+      <HomeFeature
+        id="community-announcements-heading"
+        image={communityImg}
+        imageAlt="Muslim community members sharing updates at a mosque notice board"
+        illustration
+        compactCaption
+        icon={<Megaphone aria-hidden="true" className="mb-2 h-5 w-5" />}
+        caption="Stay connected"
+        captionBody="The latest news and reminders from your mosque community, in one place."
+        label="Community Announcements"
+        heading="Keep up with"
+        emphasis="your community."
+        description="Be part of what is happening at Omole Community Mosque. Find the latest announcements, community news, and updates to help you stay informed and involved."
+        points={[
+          "Read updates about upcoming events and activities at the mosque.",
+          "Stay informed about important notices and opportunities to take part.",
+        ]}
+        to="/announcements"
+        cta="Read Announcements"
+      />
+
+      <ContactSection />
     </SiteLayout>
-  );
-}
-
-function FeatureCard({ icon, title, body, cta, to }: { icon: React.ReactNode; title: string; body: string; cta: string; to: string }) {
-  return (
-    <div className="px-[24px] py-[18px]">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-background text-primary">{icon}</div>
-      <p className="font-display text-md font-bold">{title}</p>
-      <p className="mt-2 text-sm text-foreground/80">{body}</p>
-      <Link to={to} className="mt-4 inline-block rounded-md bg-primary px-[18px] py-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-        {cta}
-      </Link>
-    </div>
   );
 }

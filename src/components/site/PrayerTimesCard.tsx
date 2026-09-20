@@ -1,4 +1,11 @@
-import { Sunrise, Sun, CloudSun, Moon, Star, AlertCircle } from "lucide-react";
+import {
+  RiSunFoggyLine as Sunrise,
+  RiSunLine as Sun,
+  RiSunCloudyLine as CloudSun,
+  RiMoonClearLine as Moon,
+  RiStarLine as Star,
+  RiErrorWarningLine as AlertCircle,
+} from "@remixicon/react";
 import { usePrayerTimes, type PrayerName } from "@/hooks/usePrayerTimes";
 import { cn } from "@/lib/utils";
 

@@ -1,12 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { RiLoader4Line } from "@remixicon/react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/lib/api";
 import { setToken } from "@/lib/auth";
+
+import { signInSchema, type SignInValues } from "@/validations/sign-in";
 
 export const Route = createFileRoute("/sign-in")({
   component: AdminSignInPage,
@@ -15,21 +19,18 @@ export const Route = createFileRoute("/sign-in")({
 
 function AdminSignInPage() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting: loading },
+  } = useForm<SignInValues>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: { username: "", password: "" },
+  });
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!username.trim() || !password.trim()) {
-      toast.error("Please enter your username and password.");
-      return;
-    }
-
-    setLoading(true);
+  async function onSubmit({ username, password }: SignInValues) {
     try {
-      const { ok, data } = await login(username.trim(), password);
+      const { ok, data } = await login(username, password);
 
       if (ok) {
         if (data.data?.accessToken) setToken(data.data.accessToken);
@@ -40,8 +41,6 @@ function AdminSignInPage() {
       }
     } catch {
       toast.error("Unable to connect to the server. Please try again.");
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -52,18 +51,25 @@ function AdminSignInPage() {
           <h1 className="text-lg font-bold text-brand-brown">Admin Portal Sign In</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">Omole Community Mosque</p>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
             <div className="space-y-1.5">
               <Label htmlFor="username">Username:</Label>
               <Input
                 id="username"
                 type="text"
                 placeholder="admin"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                {...register("username")}
+                autoComplete="username"
+                aria-invalid={!!errors.username}
+                aria-describedby={errors.username ? "username-error" : undefined}
                 disabled={loading}
                 required
               />
+              {errors.username && (
+                <p id="username-error" role="alert" className="text-sm text-destructive">
+                  {errors.username.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -72,15 +78,27 @@ function AdminSignInPage() {
                 id="password"
                 type="password"
                 placeholder="···"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                {...register("password")}
+                autoComplete="current-password"
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? "password-error" : undefined}
                 disabled={loading}
                 required
               />
+              {errors.password && (
+                <p id="password-error" role="alert" className="text-sm text-destructive">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
-            <Button type="submit" disabled={loading} className="mt-2">
-              {loading ? "Signing in…" : "Sign In"}
+            <Button type="submit" disabled={loading} aria-busy={loading} className="mt-2 min-w-24">
+              {loading ? (
+                <>
+                  <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span className="sr-only">Signing in…</span>
+                </>
+              ) : "Sign In"}
             </Button>
           </form>
         </div>

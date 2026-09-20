@@ -6,26 +6,40 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { User } from "lucide-react";
+import { RiUserLine as User } from "@remixicon/react";
 import { cn } from "@/lib/utils";
+import ethicaLogo from "@/assets/Ethica.svg";
 
 export const Route = createFileRoute("/donate")({
   component: DonatePage,
-  head: () => ({ meta: [{ title: "Donate — OMC Portal" }, { name: "description", content: "Donate, calculate Zakat, or pay membership dues to support Omole Community Mosque." }] }),
+  head: () => ({
+    meta: [
+      { title: "Donate — OMC Portal" },
+      {
+        name: "description",
+        content:
+          "Donate, calculate Zakat, or pay membership dues to support Omole Community Mosque.",
+      },
+    ],
+  }),
 });
 
 type Tab = "donate" | "zakat" | "membership";
 
 function DonatePage() {
   const { hash } = useLocation();
-  const initial: Tab = hash === "#zakat" ? "zakat" : hash === "#membership" ? "membership" : "donate";
+  const initial: Tab =
+    hash === "#zakat" ? "zakat" : hash === "#membership" ? "membership" : "donate";
   const [tab, setTab] = useState<Tab>(initial);
   return (
     <SiteLayout>
-      <section className="mx-auto max-w-5xl px-6 py-14 text-center">
-        <h1 className="font-display text-4xl font-bold text-brand-brown md:text-5xl">Support Our Community</h1>
+      <section className="mx-auto max-w-5xl px-6 pb-14 pt-6 text-center md:pt-14">
+        <h1 className="font-display text-4xl font-bold text-brand-brown md:text-5xl">
+          Support Our Community
+        </h1>
         <p className="mx-auto mt-3 max-w-2xl text-brand-brown/80">
-          Your contributions help maintain our mosque, support community programs, and serve those in need.
+          Your contributions help maintain our mosque, support community programs, and serve those
+          in need.
         </p>
 
         <div className="mx-auto mt-8 flex max-w-2xl items-center justify-center gap-2 border-b">
@@ -35,7 +49,9 @@ function DonatePage() {
               onClick={() => setTab(t)}
               className={cn(
                 "px-6 pb-3 pt-2 text-sm font-medium",
-                tab === t ? "border-b-2 border-primary text-primary" : "text-muted-foreground hover:text-foreground",
+                tab === t
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {t === "donate" && "Donate"}
@@ -66,7 +82,12 @@ function DonateTab() {
         <p className="mt-1 text-sm">Make contributions to support the mosque and community.</p>
         <div className="mt-6 space-y-2">
           <Label>Donation Amount (₦)</Label>
-          <Input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className="bg-background" />
+          <Input
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="0.00"
+            className="bg-background"
+          />
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {presetAmounts.map((p) => (
@@ -85,21 +106,25 @@ function DonateTab() {
         </div>
         <div className="mt-4 flex items-center gap-2">
           <Checkbox id="anon" defaultChecked />
-          <Label htmlFor="anon" className="text-sm font-normal">I would like to remain anonymous</Label>
+          <Label htmlFor="anon" className="text-sm font-normal">
+            I would like to remain anonymous
+          </Label>
         </div>
         <Button className="mt-6">Make Donation</Button>
       </div>
       <div className="rounded-xl bg-background/60 p-6 text-center">
         <p className="font-semibold">You can also make a bank transfer to</p>
-        <div className="mt-4 text-2xl font-bold text-emerald-600">Ethica</div>
+        <div className="my-3 text-2xl font-bold">
+          <img src={ethicaLogo} alt="Ethica" className="mx-auto h-6 w-auto" />
+        </div>
         <p className="text-sm">Ethica Microfinance Bank</p>
         <div className="mt-6 space-y-1">
           <p className="text-sm">Account number:</p>
-          <p className="text-lg font-bold">1234 5678 90</p>
+          <p className="text-lg font-bold">-- -- -- </p>
         </div>
         <div className="mt-4 space-y-1">
           <p className="text-sm">Account name:</p>
-          <p className="text-lg font-bold">Omole Muslim Community</p>
+          <p className="text-lg font-bold">-- -- --</p>
         </div>
       </div>
     </div>
@@ -108,7 +133,17 @@ function DonateTab() {
 
 function ZakatTab() {
   const [basis, setBasis] = useState("gold");
-  const [v, setV] = useState({ valueGoldSilver: 0, cash: 0, future: 0, loans: 0, business: 0, stock: 0, debtBorrowed: 0, debtBills: 0, debtWages: 0 });
+  const [v, setV] = useState({
+    valueGoldSilver: 0,
+    cash: 0,
+    future: 0,
+    loans: 0,
+    business: 0,
+    stock: 0,
+    debtBorrowed: 0,
+    debtBills: 0,
+    debtWages: 0,
+  });
   const num = (s: string) => Number(s) || 0;
   const totals = useMemo(() => {
     const assets = v.valueGoldSilver + v.cash + v.future + v.loans + v.business + v.stock;
@@ -121,7 +156,12 @@ function ZakatTab() {
   const field = (key: keyof typeof v, label: string) => (
     <div>
       <Label className="text-sm">{label}</Label>
-      <Input type="number" placeholder="0.00" className="mt-1 bg-background" onChange={(e) => setV({ ...v, [key]: num(e.target.value) })} />
+      <Input
+        type="number"
+        placeholder="0.00"
+        className="mt-1 bg-background"
+        onChange={(e) => setV({ ...v, [key]: num(e.target.value) })}
+      />
     </div>
   );
 
@@ -130,11 +170,19 @@ function ZakatTab() {
       <div className="rounded-2xl bg-brand-cream p-6 md:col-span-2">
         <Label className="font-semibold">Calculation Basis</Label>
         <RadioGroup value={basis} onValueChange={setBasis} className="mt-2 flex gap-6">
-          <div className="flex items-center gap-2"><RadioGroupItem value="gold" id="gold" /><Label htmlFor="gold">Gold</Label></div>
-          <div className="flex items-center gap-2"><RadioGroupItem value="silver" id="silver" /><Label htmlFor="silver">Silver</Label></div>
+          <div className="flex items-center gap-2">
+            <RadioGroupItem value="gold" id="gold" />
+            <Label htmlFor="gold">Gold</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <RadioGroupItem value="silver" id="silver" />
+            <Label htmlFor="silver">Silver</Label>
+          </div>
         </RadioGroup>
         <div className="mt-4 flex items-center justify-between rounded-md bg-primary px-4 py-3 text-primary-foreground">
-          <span className="font-medium">Nisab threshold for {basis === "gold" ? "Gold" : "Silver"}</span>
+          <span className="font-medium">
+            Nisab threshold for {basis === "gold" ? "Gold" : "Silver"}
+          </span>
           <span className="font-bold">₦0.00</span>
         </div>
 
@@ -159,22 +207,47 @@ function ZakatTab() {
 
       <div className="space-y-4">
         <div className="rounded-2xl bg-brand-cream p-6">
-          <div className="flex items-center justify-between"><span>Total Assets</span><span className="font-bold">₦{totals.assets.toFixed(2)}</span></div>
-          <div className="mt-2 flex items-center justify-between"><span>Debts</span><span className="font-bold text-destructive">- ₦{totals.debts.toFixed(2)}</span></div>
+          <div className="flex items-center justify-between">
+            <span>Total Assets</span>
+            <span className="font-bold">₦{totals.assets.toFixed(2)}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span>Debts</span>
+            <span className="font-bold text-destructive">- ₦{totals.debts.toFixed(2)}</span>
+          </div>
           <div className="my-4 border-t" />
           <div>Net Assets</div>
           <div className="text-xl font-bold">₦{totals.net.toFixed(2)}</div>
-          {totals.net === 0 && <p className="mt-2 text-xs text-primary">ⓘ Your net assets is below the nisab threshold</p>}
+          {totals.net === 0 && (
+            <p className="mt-2 text-xs text-primary">
+              ⓘ Your net assets is below the nisab threshold
+            </p>
+          )}
           <div className="mt-4 rounded-lg bg-background p-4 text-center">
             <p className="text-sm font-medium">Zakat Amount (2.5%)</p>
             <p className="mt-1 text-2xl font-bold">₦{totals.zakat.toFixed(2)}</p>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Zakat is obligatory on every adult Muslim whose wealth reaches the Nisab threshold and has been in possession for one full lunar year.
+            Zakat is obligatory on every adult Muslim whose wealth reaches the Nisab threshold and
+            has been in possession for one full lunar year.
           </p>
         </div>
         <div className="flex justify-center">
-          <Button onClick={() => setV({ valueGoldSilver: 0, cash: 0, future: 0, loans: 0, business: 0, stock: 0, debtBorrowed: 0, debtBills: 0, debtWages: 0 })}>
+          <Button
+            onClick={() =>
+              setV({
+                valueGoldSilver: 0,
+                cash: 0,
+                future: 0,
+                loans: 0,
+                business: 0,
+                stock: 0,
+                debtBorrowed: 0,
+                debtBills: 0,
+                debtWages: 0,
+              })
+            }
+          >
             Reset Values
           </Button>
         </div>
@@ -199,7 +272,11 @@ function MembershipTab() {
       </div>
       <Button className="mt-6">Make Donation</Button>
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Not a member yet? <Link to="/membership" className="text-primary underline">Become one</Link>.
+        Not a member yet?{" "}
+        <Link to="/membership" className="text-primary underline">
+          Become one
+        </Link>
+        .
       </p>
     </div>
   );

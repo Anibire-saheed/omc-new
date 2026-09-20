@@ -1,7 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { Eye, Pencil, Trash2, Loader2, Search, Megaphone, AlertCircle } from "lucide-react";
+import {
+  RiEyeLine as Eye,
+  RiEditLine as Pencil,
+  RiDeleteBinLine as Trash2,
+  RiLoader4Line as Loader2,
+  RiSearchLine as Search,
+  RiMegaphoneLine as Megaphone,
+  RiErrorWarningLine as AlertCircle,
+} from "@remixicon/react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { AdminLayout } from "@/components/site/AdminLayout";
@@ -146,15 +154,15 @@ function AdminAnnouncementsPage() {
 
   return (
     <AdminLayout title="Announcements">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="relative">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-3 xl:basis-auto">
+          <div className="relative w-full min-w-0 sm:w-64">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search announcements…"
-              className="pl-8 w-64"
+              className="w-full pl-8"
             />
           </div>
           {listQuery.isFetching && !listQuery.isLoading && (
@@ -164,13 +172,13 @@ function AdminAnnouncementsPage() {
             {listQuery.isLoading ? "Loading…" : `${total} announcement${total === 1 ? "" : "s"}`}
           </p>
         </div>
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
+        <Button size="sm" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
           Create New Announcement
         </Button>
       </div>
 
-      <div className="mt-4 rounded-xl border bg-card overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="mt-4 w-full min-w-0 overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" role="region" aria-label="Announcements table — scroll horizontally to see all columns" tabIndex={0}>
+        <table className="w-full min-w-[720px] text-sm [&_th]:whitespace-nowrap [&_td]:break-words">
           <thead>
             <tr className="border-b bg-muted/30">
               <th className="px-4 py-3 text-left font-semibold text-foreground/70 w-12">SN</th>
@@ -233,21 +241,21 @@ function AdminAnnouncementsPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setViewId(item.id)}
-                        className="text-muted-foreground hover:text-foreground"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                         title="View"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => setEditId(item.id)}
-                        className="text-muted-foreground hover:text-foreground"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                         title="Edit"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => setDeleteTarget(item)}
-                        className="text-destructive hover:text-destructive/80"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-destructive hover:bg-muted hover:text-destructive/80"
                         title="Delete"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -264,7 +272,7 @@ function AdminAnnouncementsPage() {
       {totalPages > 1 && (
         <div className="mt-4">
           <Pagination>
-            <PaginationContent>
+            <PaginationContent className="flex-wrap justify-center">
               <PaginationItem>
                 <PaginationPrevious
                   onClick={(e) => {

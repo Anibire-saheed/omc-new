@@ -1,7 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { Eye, Search, Users, AlertCircle, Loader2 } from "lucide-react";
+import {
+  RiEyeLine as Eye,
+  RiSearchLine as Search,
+  RiGroupLine as Users,
+  RiErrorWarningLine as AlertCircle,
+  RiLoader4Line as Loader2,
+} from "@remixicon/react";
 import { z } from "zod";
 import { AdminLayout } from "@/components/site/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -87,7 +93,9 @@ function AdminMembersPage() {
     <AdminLayout title="Members">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-primary font-medium">
-          {listQuery.isLoading ? "Loading members…" : `${total} registered member${total === 1 ? "" : "s"}`}
+          {listQuery.isLoading
+            ? "Loading members…"
+            : `${total} registered member${total === 1 ? "" : "s"}`}
         </p>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -100,7 +108,12 @@ function AdminMembersPage() {
         </div>
       </div>
 
-      <div className="mt-4 rounded-xl border bg-card overflow-hidden">
+      <div
+        className="mt-4 w-full min-w-0 overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        role="region"
+        aria-label="Members table — scroll horizontally to see all columns"
+        tabIndex={0}
+      >
         {listQuery.isLoading ? (
           <div className="divide-y">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -116,7 +129,9 @@ function AdminMembersPage() {
             <p className="text-sm text-destructive">
               {(listQuery.error as Error)?.message ?? "Failed to load members"}
             </p>
-            <Button size="sm" variant="outline" onClick={() => listQuery.refetch()}>Retry</Button>
+            <Button size="sm" variant="outline" onClick={() => listQuery.refetch()}>
+              Retry
+            </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
@@ -124,15 +139,19 @@ function AdminMembersPage() {
             <p className="text-sm text-muted-foreground">No members found</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[960px] text-sm [&_th]:whitespace-nowrap [&_td]:break-words">
             <thead>
               <tr className="border-b bg-muted/30">
                 <th className="px-4 py-3 text-left font-semibold text-foreground/70 w-12">SN</th>
                 <th className="px-4 py-3 text-left font-semibold text-foreground/70">Full Name</th>
                 <th className="px-4 py-3 text-left font-semibold text-foreground/70">Member ID</th>
                 <th className="px-4 py-3 text-left font-semibold text-foreground/70">Joined</th>
-                <th className="px-4 py-3 text-left font-semibold text-foreground/70">Phone Number</th>
-                <th className="px-4 py-3 text-left font-semibold text-foreground/70">Email Address</th>
+                <th className="px-4 py-3 text-left font-semibold text-foreground/70">
+                  Phone Number
+                </th>
+                <th className="px-4 py-3 text-left font-semibold text-foreground/70">
+                  Email Address
+                </th>
                 <th className="px-4 py-3 text-left font-semibold text-foreground/70">Actions</th>
               </tr>
             </thead>
@@ -142,12 +161,14 @@ function AdminMembersPage() {
                   <td className="px-4 py-3 text-muted-foreground">{(page - 1) * limit + i + 1}</td>
                   <td className="px-4 py-3">{m.fullName}</td>
                   <td className="px-4 py-3 text-muted-foreground">{m.memberId ?? m.id}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{formatDate(m.createdAt ?? m.created_at)}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {formatDate(m.createdAt ?? m.created_at)}
+                  </td>
                   <td className="px-4 py-3 text-muted-foreground">{m.phoneNumber ?? "—"}</td>
                   <td className="px-4 py-3 text-muted-foreground">{m.emailAddress ?? "—"}</td>
                   <td className="px-4 py-3">
                     <button
-                      className="text-muted-foreground hover:text-foreground"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                       onClick={() => setViewingId(m.id)}
                       title="View"
                     >
@@ -163,38 +184,42 @@ function AdminMembersPage() {
 
       {totalPages > 1 && (
         <Pagination className="mt-4">
-          <PaginationContent>
+          <PaginationContent className="flex-wrap justify-center">
             <PaginationItem>
               <PaginationPrevious
                 onClick={(e) => {
                   e.preventDefault();
-                  if (page > 1) navigate({ search: (prev: SearchState) => ({ ...prev, page: page - 1 }) });
+                  if (page > 1)
+                    navigate({ search: (prev: SearchState) => ({ ...prev, page: page - 1 }) });
                 }}
                 className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
               />
             </PaginationItem>
-            {Array.from({ length: totalPages }).slice(0, 5).map((_, i) => {
-              const p = i + 1;
-              return (
-                <PaginationItem key={p}>
-                  <PaginationLink
-                    isActive={p === page}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate({ search: (prev: SearchState) => ({ ...prev, page: p }) });
-                    }}
-                    className="cursor-pointer"
-                  >
-                    {p}
-                  </PaginationLink>
-                </PaginationItem>
-              );
-            })}
+            {Array.from({ length: totalPages })
+              .slice(0, 5)
+              .map((_, i) => {
+                const p = i + 1;
+                return (
+                  <PaginationItem key={p}>
+                    <PaginationLink
+                      isActive={p === page}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate({ search: (prev: SearchState) => ({ ...prev, page: p }) });
+                      }}
+                      className="cursor-pointer"
+                    >
+                      {p}
+                    </PaginationLink>
+                  </PaginationItem>
+                );
+              })}
             <PaginationItem>
               <PaginationNext
                 onClick={(e) => {
                   e.preventDefault();
-                  if (page < totalPages) navigate({ search: (prev: SearchState) => ({ ...prev, page: page + 1 }) });
+                  if (page < totalPages)
+                    navigate({ search: (prev: SearchState) => ({ ...prev, page: page + 1 }) });
                 }}
                 className={page >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
               />
@@ -218,7 +243,9 @@ function AdminMembersPage() {
           ) : viewing ? (
             <div className="space-y-6 text-sm">
               <section>
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Personal</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Personal
+                </h4>
                 <div className="mt-3 grid grid-cols-2 gap-4">
                   <Field label="Full Name" value={viewing.fullName} />
                   <Field label="Member ID" value={viewing.memberId ?? viewing.id} />
@@ -226,23 +253,39 @@ function AdminMembersPage() {
                   <Field label="Date of Birth" value={formatDate(viewing.dateOfBirth)} />
                   <Field label="Marital Status" value={viewing.maritalStatus} />
                   <Field label="Occupation" value={viewing.occupation} />
-                  <Field label="Highest Qualification" value={viewing.highestEducationalQualification} className="col-span-2" />
+                  <Field
+                    label="Highest Qualification"
+                    value={viewing.highestEducationalQualification}
+                    className="col-span-2"
+                  />
                 </div>
               </section>
               <section>
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contact</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Contact
+                </h4>
                 <div className="mt-3 grid grid-cols-2 gap-4">
                   <Field label="Phone Number" value={viewing.phoneNumber} />
                   <Field label="Email Address" value={viewing.emailAddress} />
-                  <Field label="Residential Address" value={viewing.residentialAddress} className="col-span-2" />
+                  <Field
+                    label="Residential Address"
+                    value={viewing.residentialAddress}
+                    className="col-span-2"
+                  />
                 </div>
               </section>
               <section>
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Emergency Contact</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Emergency Contact
+                </h4>
                 <div className="mt-3 grid grid-cols-2 gap-4">
                   <Field label="Full Name" value={viewing.emergencyContactFullName} />
                   <Field label="Relationship" value={viewing.emergencyContactRelationship} />
-                  <Field label="Phone Number" value={viewing.emergencyContactPhoneNumber} className="col-span-2" />
+                  <Field
+                    label="Phone Number"
+                    value={viewing.emergencyContactPhoneNumber}
+                    className="col-span-2"
+                  />
                 </div>
               </section>
               <p className="text-xs text-muted-foreground">
@@ -256,7 +299,15 @@ function AdminMembersPage() {
   );
 }
 
-function Field({ label, value, className = "" }: { label: string; value?: string; className?: string }) {
+function Field({
+  label,
+  value,
+  className = "",
+}: {
+  label: string;
+  value?: string;
+  className?: string;
+}) {
   return (
     <div className={className}>
       <p className="text-xs font-medium text-muted-foreground">{label}</p>

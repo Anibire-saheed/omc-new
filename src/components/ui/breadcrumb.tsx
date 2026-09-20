@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { ChevronRight, MoreHorizontal } from "lucide-react";
+import { RiArrowRightSLine as ChevronRight, RiMoreLine as MoreHorizontal } from "@remixicon/react";
 
 import { cn } from "@/lib/utils";
 

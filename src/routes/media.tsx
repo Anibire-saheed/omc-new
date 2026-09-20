@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Play, Folder, Search, AlertCircle } from "lucide-react";
+import {
+  RiPlayFill as Play,
+  RiFolderLine as Folder,
+  RiSearchLine as Search,
+  RiErrorWarningLine as AlertCircle,
+} from "@remixicon/react";
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import thumb from "@/assets/khutbah-thumb.jpg";

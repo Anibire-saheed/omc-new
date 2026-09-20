@@ -104,6 +104,12 @@
 }
 
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   * { border-color: var(--color-border); }
   body {
     background-color: var(--color-background);
@@ -131,11 +137,17 @@
   h5, h6 { font-size: 1.125rem !important; line-height: 1.35 !important; }
 }
 
+/* Give the homepage feature sections the large editorial heading in its reference. */
+h2.home-feature-heading {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 3.5vw, 3.5rem) !important;
+  line-height: 1.12 !important;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
 /* Homepage announcements ticker */
 @keyframes ticker-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-
-
-

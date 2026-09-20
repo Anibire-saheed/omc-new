@@ -1,6 +1,10 @@
 import * as React from "react";
 import * as MenubarPrimitive from "@radix-ui/react-menubar";
-import { Check, ChevronRight, Circle } from "lucide-react";
+import {
+  RiCheckLine as Check,
+  RiArrowRightSLine as ChevronRight,
+  RiCircleFill as Circle,
+} from "@remixicon/react";
 
 import { cn } from "@/lib/utils";
 
