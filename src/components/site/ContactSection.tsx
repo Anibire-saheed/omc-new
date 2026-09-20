@@ -193,17 +193,17 @@ export function ContactSection() {
           <h3 className="font-bold">Contact Information</h3>
           <div className="mt-4 space-y-4 text-sm">
             <div>
-              <p className="font-semibold">Physical Address</p>
+              <p className="font-semibold">Physical Address:</p>
               <p className="text-muted-foreground">
                 No. 74, Adeyemo Akaopo Street, Omole Estate Phase 1, Ikeja, Lagos.
               </p>
             </div>
             <div>
-              <p className="font-semibold">Phone Number</p>
+              <p className="font-semibold">Phone Number:</p>
               <p className="text-muted-foreground">08026661945</p>
             </div>
             <div>
-              <p className="font-semibold">Email Address</p>
+              <p className="font-semibold">Email Address:</p>
               <p className="text-muted-foreground">omuscom2015@gmail.com</p>
             </div>
           </div>
