@@ -216,7 +216,7 @@ export function ContactSection() {
             loading="lazy"
           />
           <div className="p-6">
-            <p className="font-bold">Visit Us</p>
+            <p className="font-bold">Visit Us:</p>
             <p className="mt-2 text-sm text-muted-foreground">
               We welcome visitors during our open hours. Join us for prayers, events, or just to
               learn more about our community
