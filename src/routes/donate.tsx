@@ -4,11 +4,19 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { RiUserLine as User } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import ethicaLogo from "@/assets/Ethica.svg";
+import { houseAccounts } from "@/lib/house-accounts";
 
 export const Route = createFileRoute("/donate")({
   component: DonatePage,
@@ -73,15 +81,69 @@ function DonatePage() {
 
 const presetAmounts = [5000, 10000, 15000, 20000, 25000, 50000, 100000];
 
+function DonationDialog({ account }: { account?: (typeof houseAccounts)[number] }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button className="mt-6">Make Donation</Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[80dvh] w-[calc(100%-2rem)] max-w-[554px] overflow-y-auto rounded-xl border-0  p-4 text-brand-brown sm:rounded-xl sm:p-">
+        <div className="rounded-[32px] bg-background/60 px-5 py-10 text-center sm:px-10 sm:py-14">
+          <DialogTitle className="text-2xl font-bold leading-tight tracking-normal sm:text-[32px]">
+            Bank Transfer
+          </DialogTitle>
+          <img src={ethicaLogo} alt="Ethica" className="mx-auto mt-8 h-12 w-auto" />
+          <DialogDescription className="mt-6 text-xl text-brand-brown sm:text-[28px] sm:leading-9">
+            Ethica Microfinance Bank
+          </DialogDescription>
+          <dl className="mt-10 space-y-10 sm:mt-12">
+            <div>
+              <dt className="text-xl sm:text-[28px]">Account number:</dt>
+              <dd
+                className={cn(
+                  "mt-3 font-bold",
+                  account?.accountNumber ? "text-xl sm:text-2xl" : "text-lg",
+                )}
+              >
+                {account?.accountNumber || "Account number not provided"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xl sm:text-[28px]">Account name:</dt>
+              <dd className="mt-3 text-xl font-bold sm:text-2xl">{account?.name || "-- -- --"}</dd>
+            </div>
+          </dl>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function DonateTab() {
   const [amount, setAmount] = useState("");
+  const [house, setHouse] = useState("none");
+  const selectedAccount = houseAccounts.find((account) => account.id === house);
   return (
-    <div className="grid gap-6 rounded-2xl bg-brand-cream p-6 md:grid-cols-2 md:p-8">
+    <div className="mx-auto max-w-xl rounded-2xl bg-brand-cream p-6 md:p-8">
       <div>
         <h3 className="text-lg font-bold">General Contribution.</h3>
         <p className="mt-1 text-sm">Make contributions to support the mosque and community.</p>
         <div className="mt-6 space-y-2">
-          <Label>Donation Amount (₦)</Label>
+          <Label htmlFor="donation-house">House Donation</Label>
+          <select
+            id="donation-house"
+            value={house}
+            onChange={(e) => setHouse(e.target.value)}
+            className="h-11 w-full rounded-md border border-input bg-background px-4 text-sm"
+          >
+            <option value="none">None</option>
+            {houseAccounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.name}
+              </option>
+            ))}
+          </select>
+          {/* <Label>Donation Amount (₦)</Label>
           <Input
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
@@ -108,24 +170,9 @@ function DonateTab() {
           <Checkbox id="anon" defaultChecked />
           <Label htmlFor="anon" className="text-sm font-normal">
             I would like to remain anonymous
-          </Label>
+          </Label> */}
         </div>
-        <Button className="mt-6">Make Donation</Button>
-      </div>
-      <div className="rounded-xl bg-background/60 p-6 text-center">
-        <p className="font-semibold">You can also make a bank transfer to</p>
-        <div className="my-3 text-2xl font-bold">
-          <img src={ethicaLogo} alt="Ethica" className="mx-auto h-6 w-auto" />
-        </div>
-        <p className="text-sm">Ethica Microfinance Bank</p>
-        <div className="mt-6 space-y-1">
-          <p className="text-sm">Account number:</p>
-          <p className="text-lg font-bold">-- -- -- </p>
-        </div>
-        <div className="mt-4 space-y-1">
-          <p className="text-sm">Account name:</p>
-          <p className="text-lg font-bold">-- -- --</p>
-        </div>
+        <DonationDialog account={selectedAccount} />
       </div>
     </div>
   );
@@ -270,7 +317,7 @@ function MembershipTab() {
         <Label>Donation Amount (₦)</Label>
         <Input placeholder="₦10,000" className="bg-background" />
       </div>
-      <Button className="mt-6">Make Donation</Button>
+      <DonationDialog />
       <p className="mt-6 text-center text-xs text-muted-foreground">
         Not a member yet?{" "}
         <Link to="/membership" className="text-primary underline">

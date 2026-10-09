@@ -81,7 +81,13 @@ function AdminAnnouncementsPage() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (searchInput !== search) {
-        navigate({ search: (prev: { page: number; limit: number; search: string }) => ({ ...prev, search: searchInput, page: 1 }) });
+        navigate({
+          search: (prev: { page: number; limit: number; search: string }) => ({
+            ...prev,
+            search: searchInput,
+            page: 1,
+          }),
+        });
       }
     }, 350);
     return () => clearTimeout(t);
@@ -177,7 +183,12 @@ function AdminAnnouncementsPage() {
         </Button>
       </div>
 
-      <div className="mt-4 w-full min-w-0 overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" role="region" aria-label="Announcements table — scroll horizontally to see all columns" tabIndex={0}>
+      <div
+        className="mt-4 w-full min-w-0 overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        role="region"
+        aria-label="Announcements table — scroll horizontally to see all columns"
+        tabIndex={0}
+      >
         <table className="w-full min-w-[720px] text-sm [&_th]:whitespace-nowrap [&_td]:break-words">
           <thead>
             <tr className="border-b bg-muted/30">
@@ -192,11 +203,21 @@ function AdminAnnouncementsPage() {
             {listQuery.isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="border-b last:border-0">
-                  <td className="px-4 py-3"><Skeleton className="h-4 w-6" /></td>
-                  <td className="px-4 py-3"><Skeleton className="h-4 w-48" /></td>
-                  <td className="px-4 py-3"><Skeleton className="h-4 w-full" /></td>
-                  <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
-                  <td className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-6" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-48" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-full" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-24" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-20" />
+                  </td>
                 </tr>
               ))
             ) : listQuery.isError ? (
@@ -227,12 +248,12 @@ function AdminAnnouncementsPage() {
             ) : (
               items.map((item, i) => (
                 <tr key={item.id} className="border-b last:border-0 hover:bg-muted/20">
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {(page - 1) * limit + i + 1}
-                  </td>
+                  <td className="px-4 py-3 text-muted-foreground">{(page - 1) * limit + i + 1}</td>
                   <td className="px-4 py-3 font-medium">{item.title}</td>
                   <td className="px-4 py-3 text-muted-foreground max-w-md">
-                    <p className="line-clamp-2" title={item.content}>{item.content}</p>
+                    <p className="line-clamp-2" title={item.content}>
+                      {item.content}
+                    </p>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {formatDate(item.createdAt ?? item.created_at)}
@@ -278,7 +299,12 @@ function AdminAnnouncementsPage() {
                   onClick={(e) => {
                     e.preventDefault();
                     if (page > 1)
-                      navigate({ search: (p: { page: number; limit: number; search: string }) => ({ ...p, page: page - 1 }) });
+                      navigate({
+                        search: (p: { page: number; limit: number; search: string }) => ({
+                          ...p,
+                          page: page - 1,
+                        }),
+                      });
                   }}
                   className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                 />
@@ -291,7 +317,12 @@ function AdminAnnouncementsPage() {
                       isActive={n === page}
                       onClick={(e) => {
                         e.preventDefault();
-                        navigate({ search: (p: { page: number; limit: number; search: string }) => ({ ...p, page: n }) });
+                        navigate({
+                          search: (p: { page: number; limit: number; search: string }) => ({
+                            ...p,
+                            page: n,
+                          }),
+                        });
                       }}
                       className="cursor-pointer"
                     >
@@ -305,7 +336,12 @@ function AdminAnnouncementsPage() {
                   onClick={(e) => {
                     e.preventDefault();
                     if (page < totalPages)
-                      navigate({ search: (p: { page: number; limit: number; search: string }) => ({ ...p, page: page + 1 }) });
+                      navigate({
+                        search: (p: { page: number; limit: number; search: string }) => ({
+                          ...p,
+                          page: page + 1,
+                        }),
+                      });
                   }}
                   className={
                     page >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
@@ -393,9 +429,7 @@ function ViewAnnouncementDialog({ id, onClose }: { id: string | null; onClose: (
         <DialogHeader>
           <DialogTitle>{item?.title ?? "Announcement"}</DialogTitle>
           {item && (
-            <DialogDescription>
-              {formatDate(item.createdAt ?? item.created_at)}
-            </DialogDescription>
+            <DialogDescription>{formatDate(item.createdAt ?? item.created_at)}</DialogDescription>
           )}
         </DialogHeader>
         {query.isLoading ? (

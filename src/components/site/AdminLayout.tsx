@@ -8,6 +8,7 @@ import {
   RiGroupLine as Users,
   RiLogoutBoxRLine as LogOut,
   RiMenuLine as Menu,
+  RiHandCoinLine as HandCoins,
 } from "@remixicon/react";
 import { clearToken } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ const navItems = [
   { label: "Announcements", to: "/admin/announcements", icon: Megaphone },
   { label: "Media Library", to: "/admin/media", icon: Library },
   { label: "Contact Requests", to: "/admin/contact-requests", icon: Mail },
+  { label: "Donate", to: "/admin/donate", icon: HandCoins },
   { label: "Members", to: "/admin/members", icon: Users },
 ];
 
