@@ -190,7 +190,7 @@ export function ContactSection() {
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div className="rounded-2xl bg-card p-6">
-          <h3 className="font-bold">Contact Information</h3>
+          <h3 className="font-bold">Contact Information.</h3>
           <div className="mt-4 space-y-4 text-sm">
             <div>
               <p className="font-semibold">Physical Address:</p>
