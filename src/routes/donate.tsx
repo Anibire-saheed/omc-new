@@ -136,7 +136,7 @@ function DonateTab() {
             onChange={(e) => setHouse(e.target.value)}
             className="h-11 w-full rounded-md border border-input bg-background px-4 text-sm"
           >
-            <option value="none">None</option>
+            <option value="none">Select</option>
             {houseAccounts.map((account) => (
               <option key={account.id} value={account.id}>
                 {account.name}
