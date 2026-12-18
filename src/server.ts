@@ -7,6 +7,77 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
+const API_PROXY_PREFIX = "/api/backend";
+const API_UPSTREAM = "https://omc.msgly.ng/api/v1";
+
+const STRIPPED_REQUEST_HEADERS = new Set([
+  "connection",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "host",
+  "content-length",
+  "origin",
+  "referer",
+  "cookie",
+]);
+
+const STRIPPED_RESPONSE_HEADERS = new Set([
+  "connection",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "content-encoding",
+  "content-length",
+]);
+
+async function proxyApiRequest(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.slice(API_PROXY_PREFIX.length) || "/";
+  const target = `${API_UPSTREAM}${path}${url.search}`;
+
+  const headers = new Headers();
+  request.headers.forEach((value, key) => {
+    if (!STRIPPED_REQUEST_HEADERS.has(key.toLowerCase())) {
+      headers.set(key, value);
+    }
+  });
+
+  const method = request.method.toUpperCase();
+  const body =
+    method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer();
+
+  const upstream = await fetch(target, {
+    method,
+    headers,
+    body: body && body.byteLength > 0 ? body : undefined,
+    redirect: "manual",
+  });
+
+  const responseHeaders = new Headers();
+  upstream.headers.forEach((value, key) => {
+    const lower = key.toLowerCase();
+    if (STRIPPED_RESPONSE_HEADERS.has(lower) || lower.startsWith("access-control-")) {
+      return;
+    }
+    responseHeaders.append(key, value);
+  });
+
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
+  });
+}
+
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 async function getServerEntry(): Promise<ServerEntry> {
@@ -68,6 +139,19 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const { pathname } = new URL(request.url);
+    if (pathname === API_PROXY_PREFIX || pathname.startsWith(`${API_PROXY_PREFIX}/`)) {
+      try {
+        return await proxyApiRequest(request);
+      } catch (error) {
+        console.error("API proxy error", error);
+        return new Response(
+          JSON.stringify({ statusCode: 502, message: "Upstream API unavailable" }),
+          { status: 502, headers: { "content-type": "application/json" } },
+        );
+      }
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

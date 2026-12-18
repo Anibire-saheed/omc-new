@@ -1,6 +1,9 @@
 import { getToken, clearToken } from "@/lib/auth";
 
-const BASE_URL = "https://omc.msgly.ng/api/v1";
+const API_UPSTREAM = "https://omc.msgly.ng/api/v1";
+// In the browser, call our own server proxy to avoid backend CORS restrictions.
+// On the server (SSR), call the upstream API directly.
+const BASE_URL = typeof window === "undefined" ? API_UPSTREAM : "/api/backend";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
