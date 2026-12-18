@@ -41,13 +41,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  deleteMessage,
-  getMessage,
-  listMessages,
-  markMessageRead,
-  type Message,
-} from "@/lib/api";
+import { deleteMessage, getMessage, listMessages, markMessageRead, type Message } from "@/lib/api";
 
 const searchSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
@@ -100,7 +94,14 @@ function AdminContactRequestsPage() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (searchInput !== search) {
-        navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, search: searchInput, page: 1 }) });
+        navigate({
+          search: (prev: {
+            page: number;
+            limit: number;
+            search: string;
+            tab: "all" | "unread";
+          }) => ({ ...prev, search: searchInput, page: 1 }),
+        });
       }
     }, 350);
     return () => clearTimeout(t);
@@ -117,10 +118,11 @@ function AdminContactRequestsPage() {
 
   const viewQuery = useQuery({
     queryKey: ["message", viewingId],
-    queryFn: () => getMessage(viewingId!).then((r) => {
-      if (!r.ok) throw new Error(r.data.message ?? "Failed to load message");
-      return r.data.data!;
-    }),
+    queryFn: () =>
+      getMessage(viewingId!).then((r) => {
+        if (!r.ok) throw new Error(r.data.message ?? "Failed to load message");
+        return r.data.data!;
+      }),
     enabled: !!viewingId,
   });
 
@@ -164,9 +166,7 @@ function AdminContactRequestsPage() {
     <AdminLayout title="Contact Requests">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-primary font-medium">
-            {total} contact messages
-          </p>
+          <p className="text-sm text-primary font-medium">{total} contact messages</p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -184,12 +184,19 @@ function AdminContactRequestsPage() {
           <button
             key={t}
             onClick={() =>
-              navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, tab: t, page: 1 }) })
+              navigate({
+                search: (prev: {
+                  page: number;
+                  limit: number;
+                  search: string;
+                  tab: "all" | "unread";
+                }) => ({ ...prev, tab: t, page: 1 }),
+              })
             }
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-sm border px-3 py-2 text-[14px] font-semi-bold transition-colors ${
               tab === t
-                ? "bg-foreground text-background border-foreground"
-                : "bg-background text-foreground/70 hover:bg-muted"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-background text-foreground hover:bg-muted"
             }`}
           >
             {t === "all" ? "All Messages" : "Unread"}
@@ -233,11 +240,15 @@ function AdminContactRequestsPage() {
                   aria-label={`Read message from ${getName(msg)}`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className={`truncate text-sm ${isUnread(msg) ? "font-semibold" : "font-medium"}`}>
+                    <p
+                      className={`truncate text-sm ${isUnread(msg) ? "font-semibold" : "font-medium"}`}
+                    >
                       {getName(msg)}
                     </p>
                     {isUnread(msg) && (
-                      <Badge variant="secondary" className="text-[10px]">New</Badge>
+                      <Badge variant="secondary" className="text-[10px]">
+                        New
+                      </Badge>
                     )}
                     <span className="text-xs text-muted-foreground">
                       • {formatDate(msg.createdAt ?? msg.created_at)}
@@ -252,7 +263,9 @@ function AdminContactRequestsPage() {
                   <p className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-foreground/80">
                     {getBody(msg)}
                   </p>
-                  <span className="mt-2 inline-block text-xs font-medium text-primary">Read message</span>
+                  <span className="mt-2 inline-block text-xs font-medium text-primary">
+                    Read message
+                  </span>
                 </button>
                 <div className="flex flex-shrink-0 gap-1 pr-3 pt-3">
                   <Button size="icon" variant="ghost" onClick={() => openView(msg)} title="View">
@@ -280,34 +293,58 @@ function AdminContactRequestsPage() {
               <PaginationPrevious
                 onClick={(e) => {
                   e.preventDefault();
-                  if (page > 1) navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, page: page - 1 }) });
+                  if (page > 1)
+                    navigate({
+                      search: (prev: {
+                        page: number;
+                        limit: number;
+                        search: string;
+                        tab: "all" | "unread";
+                      }) => ({ ...prev, page: page - 1 }),
+                    });
                 }}
                 className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
               />
             </PaginationItem>
-            {Array.from({ length: totalPages }).slice(0, 5).map((_, i) => {
-              const p = i + 1;
-              return (
-                <PaginationItem key={p}>
-                  <PaginationLink
-                    isActive={p === page}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, page: p }) });
-                    }}
-                    className="cursor-pointer"
-                  >
-                    {p}
-                  </PaginationLink>
-                </PaginationItem>
-              );
-            })}
+            {Array.from({ length: totalPages })
+              .slice(0, 5)
+              .map((_, i) => {
+                const p = i + 1;
+                return (
+                  <PaginationItem key={p}>
+                    <PaginationLink
+                      isActive={p === page}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate({
+                          search: (prev: {
+                            page: number;
+                            limit: number;
+                            search: string;
+                            tab: "all" | "unread";
+                          }) => ({ ...prev, page: p }),
+                        });
+                      }}
+                      className="cursor-pointer"
+                    >
+                      {p}
+                    </PaginationLink>
+                  </PaginationItem>
+                );
+              })}
             <PaginationItem>
               <PaginationNext
                 onClick={(e) => {
                   e.preventDefault();
                   if (page < totalPages)
-                    navigate({ search: (prev: { page: number; limit: number; search: string; tab: "all" | "unread" }) => ({ ...prev, page: page + 1 }) });
+                    navigate({
+                      search: (prev: {
+                        page: number;
+                        limit: number;
+                        search: string;
+                        tab: "all" | "unread";
+                      }) => ({ ...prev, page: page + 1 }),
+                    });
                 }}
                 className={page >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
               />
@@ -330,9 +367,7 @@ function AdminContactRequestsPage() {
               <Skeleton className="h-24 w-full" />
             </div>
           ) : viewQuery.isError ? (
-            <p className="text-sm text-destructive">
-              {(viewQuery.error as Error)?.message}
-            </p>
+            <p className="text-sm text-destructive">{(viewQuery.error as Error)?.message}</p>
           ) : viewing ? (
             <div className="space-y-4 text-sm">
               <div className="grid grid-cols-1 gap-4 break-words sm:grid-cols-2">
@@ -375,9 +410,7 @@ function AdminContactRequestsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete message?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
@@ -389,7 +422,9 @@ function AdminContactRequestsPage() {
               disabled={deleteMutation.isPending}
             >
               {deleteMutation.isPending ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Deleting…</>
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Deleting…
+                </>
               ) : (
                 "Delete"
               )}

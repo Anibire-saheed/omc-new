@@ -21,10 +21,8 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin/announcements'
 import { Route as AdminContactRequestsRouteImport } from './routes/admin/contact-requests'
-import { Route as AdminDonateRouteImport } from './routes/admin/donate'
 import { Route as AdminMediaRouteImport } from './routes/admin/media'
 import { Route as AdminMembersRouteImport } from './routes/admin/members'
-import { Route as AdminDonateHouseIdRouteImport } from './routes/admin/donate_.$houseId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -86,11 +84,6 @@ const AdminContactRequestsRoute = AdminContactRequestsRouteImport.update({
   path: '/contact-requests',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminDonateRoute = AdminDonateRouteImport.update({
-  id: '/donate',
-  path: '/donate',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminMediaRoute = AdminMediaRouteImport.update({
   id: '/media',
   path: '/media',
@@ -99,11 +92,6 @@ const AdminMediaRoute = AdminMediaRouteImport.update({
 const AdminMembersRoute = AdminMembersRouteImport.update({
   id: '/members',
   path: '/members',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminDonateHouseIdRoute = AdminDonateHouseIdRouteImport.update({
-  id: '/donate_/$houseId',
-  path: '/donate/$houseId',
   getParentRoute: () => AdminRoute,
 } as any)
 
@@ -119,11 +107,9 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/contact-requests': typeof AdminContactRequestsRoute
-  '/admin/donate': typeof AdminDonateRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/': typeof AdminIndexRoute
-  '/admin/donate/$houseId': typeof AdminDonateHouseIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -136,11 +122,9 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/contact-requests': typeof AdminContactRequestsRoute
-  '/admin/donate': typeof AdminDonateRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin': typeof AdminIndexRoute
-  '/admin/donate/$houseId': typeof AdminDonateHouseIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -155,11 +139,9 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/contact-requests': typeof AdminContactRequestsRoute
-  '/admin/donate': typeof AdminDonateRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/': typeof AdminIndexRoute
-  '/admin/donate_/$houseId': typeof AdminDonateHouseIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -175,11 +157,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/admin/announcements'
     | '/admin/contact-requests'
-    | '/admin/donate'
     | '/admin/media'
     | '/admin/members'
     | '/admin/'
-    | '/admin/donate/$houseId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -192,11 +172,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/admin/announcements'
     | '/admin/contact-requests'
-    | '/admin/donate'
     | '/admin/media'
     | '/admin/members'
     | '/admin'
-    | '/admin/donate/$houseId'
   id:
     | '__root__'
     | '/'
@@ -210,11 +188,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/admin/announcements'
     | '/admin/contact-requests'
-    | '/admin/donate'
     | '/admin/media'
     | '/admin/members'
     | '/admin/'
-    | '/admin/donate_/$houseId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -315,13 +291,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContactRequestsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/donate': {
-      id: '/admin/donate'
-      path: '/donate'
-      fullPath: '/admin/donate'
-      preLoaderRoute: typeof AdminDonateRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/media': {
       id: '/admin/media'
       path: '/media'
@@ -336,34 +305,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMembersRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/donate_/$houseId': {
-      id: '/admin/donate_/$houseId'
-      path: '/donate/$houseId'
-      fullPath: '/admin/donate/$houseId'
-      preLoaderRoute: typeof AdminDonateHouseIdRouteImport
-      parentRoute: typeof AdminRoute
-    }
   }
 }
 
 interface AdminRouteChildren {
   AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
   AdminContactRequestsRoute: typeof AdminContactRequestsRoute
-  AdminDonateRoute: typeof AdminDonateRoute
   AdminMediaRoute: typeof AdminMediaRoute
   AdminMembersRoute: typeof AdminMembersRoute
   AdminIndexRoute: typeof AdminIndexRoute
-  AdminDonateHouseIdRoute: typeof AdminDonateHouseIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnnouncementsRoute: AdminAnnouncementsRoute,
   AdminContactRequestsRoute: AdminContactRequestsRoute,
-  AdminDonateRoute: AdminDonateRoute,
   AdminMediaRoute: AdminMediaRoute,
   AdminMembersRoute: AdminMembersRoute,
   AdminIndexRoute: AdminIndexRoute,
-  AdminDonateHouseIdRoute: AdminDonateHouseIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
