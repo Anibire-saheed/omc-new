@@ -13,7 +13,8 @@ import {
 
 const navItems = [
   { to: "/", label: "About Us", hash: "about" },
-  { to: "/donate", label: "Donate" },
+  // { to: "/donate", label: "Donate" },
+  { to: "/gallery", label: "Gallery" },
   { to: "/media", label: "Media Library" },
   { to: "/announcements", label: "Announcements" },
   { to: "/", label: "Contact Us", hash: "contact" },

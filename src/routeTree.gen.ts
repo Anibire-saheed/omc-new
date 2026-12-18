@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AnnouncementsRouteImport } from './routes/announcements'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DonateRouteImport } from './routes/donate'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as MediaRouteImport } from './routes/media'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -48,6 +49,11 @@ const ContactRoute = ContactRouteImport.update({
 const DonateRoute = DonateRouteImport.update({
   id: '/donate',
   path: '/donate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MediaRoute = MediaRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/announcements': typeof AnnouncementsRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/gallery': typeof GalleryRoute
   '/media': typeof MediaRoute
   '/membership': typeof MembershipRoute
   '/sign-in': typeof SignInRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/announcements': typeof AnnouncementsRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/gallery': typeof GalleryRoute
   '/media': typeof MediaRoute
   '/membership': typeof MembershipRoute
   '/sign-in': typeof SignInRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/announcements': typeof AnnouncementsRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/gallery': typeof GalleryRoute
   '/media': typeof MediaRoute
   '/membership': typeof MembershipRoute
   '/sign-in': typeof SignInRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/contact'
     | '/donate'
+    | '/gallery'
     | '/media'
     | '/membership'
     | '/sign-in'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/contact'
     | '/donate'
+    | '/gallery'
     | '/media'
     | '/membership'
     | '/sign-in'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/contact'
     | '/donate'
+    | '/gallery'
     | '/media'
     | '/membership'
     | '/sign-in'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   AnnouncementsRoute: typeof AnnouncementsRoute
   ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
+  GalleryRoute: typeof GalleryRoute
   MediaRoute: typeof MediaRoute
   MembershipRoute: typeof MembershipRoute
   SignInRoute: typeof SignInRoute
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       path: '/donate'
       fullPath: '/donate'
       preLoaderRoute: typeof DonateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/media': {
@@ -354,6 +374,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnnouncementsRoute: AnnouncementsRoute,
   ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
+  GalleryRoute: GalleryRoute,
   MediaRoute: MediaRoute,
   MembershipRoute: MembershipRoute,
   SignInRoute: SignInRoute,
